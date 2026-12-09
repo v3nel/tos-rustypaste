@@ -1,0 +1,44 @@
+# Rustypaste for TOS 7. File and text sharing (pastebin).
+# BEFORE THE FIRST START create config/config.toml in the application data
+# folder (/Volume<N>/DockerAppData/rustypaste/config/config.toml). Without it the
+# container stops with "config.toml is not found". An example and a helper script
+# that writes it with a random upload token are in the packaging repository:
+# https://github.com/v3nel/tos-rustypaste (examples/config.toml, scripts/prepare-config.sh).
+# The image is a bare scratch image (one binary, no shell), so it has no healthcheck.
+# Timezone is not set. Chapter 9: the container reads the NAS host timezone.
+# Guide chapter 9: no comments inside the volumes or ports sequences.
+
+version: "3.8"
+
+services:
+  rustypaste:
+    image: orhunp/rustypaste:0.18.2@sha256:26fd87f7b1531ee8f61940c41b3f05db500cf25f414d750e5ed310ad47bb04c2
+    container_name: rustypaste
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "18000:8000"
+    volumes:
+      - ./config:/app/config
+      - ./upload:/app/upload
+    environment:
+      - CONFIG=/app/config/config.toml
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+
+x-app-meta:
+  web:
+    port: 18000
+    protocol: http

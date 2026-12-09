@@ -1,0 +1,29 @@
+{
+  "app_id": "rustypaste",
+  "repository": "orhunp/rustypaste",
+  "tag": "0.18.2",
+  "version": "0.18.2",
+  "revision": "",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2021-2024 Orhun Parmaksız",
+  "support_url": "https://github.com/orhun/rustypaste/issues",
+  "user": "1000:1000",
+  "ui": true,
+  "healthcheck": false,
+  "host_ports": [18000],
+  "container_port": 8000,
+  "index_digest": "sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0",
+  "resolved_on": "2026-12-09",
+  "registry": "https://registry-1.docker.io/v2/orhunp/rustypaste/manifests/0.18.2",
+  "notes": "Each TOS package pins the architecture-specific OCI image manifest, not the multi-arch index. The image config sets User 1000:1000 and is a scratch image: one static binary, no shell, no wget or curl, and the binary has no healthcheck subcommand, so the Compose has no healthcheck. rustypaste exits at start if config.toml is missing, so the Compose reads CONFIG=/app/config/config.toml from a mounted directory that the administrator fills before the first start.",
+  "platforms": {
+    "x86_64": {
+      "oci_architecture": "amd64",
+      "manifest_digest": "sha256:695cd683d089268ba275a94df7297b0eb38d1cda2b012651308f863cb6639597"
+    },
+    "aarch64": {
+      "oci_architecture": "arm64",
+      "manifest_digest": "sha256:26fd87f7b1531ee8f61940c41b3f05db500cf25f414d750e5ed310ad47bb04c2"
+    }
+  }
+}

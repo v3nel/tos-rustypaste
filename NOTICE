@@ -1,0 +1,16 @@
+This repository packages Rustypaste for TerraMaster TOS 7. The packaging
+itself — Compose templates, language file, icon, build scripts and README — is
+Copyright (c) 2026 Venel and is distributed under the MIT License in the file
+LICENSE.
+
+Rustypaste, the application this package installs, is Copyright (c) 2021-2024
+Orhun Parmaksız and is distributed under the MIT License:
+https://github.com/orhun/rustypaste/blob/master/LICENSE
+
+This repository does not vendor the Rustypaste binary. Each TOS package pulls
+orhunp/rustypaste:0.18.2 from Docker Hub by a per-architecture SHA-256 digest
+recorded in image-lock.json.
+
+The icon in package/common/rustypaste.svg is an original mark drawn for this
+TOS listing. It is not the upstream Rustypaste logo. It is covered by the MIT
+License of this repository.

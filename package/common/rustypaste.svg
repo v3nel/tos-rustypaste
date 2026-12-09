@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>Rustypaste</title>
+  <rect x="48" y="48" width="416" height="416" rx="96" fill="#C2410C"/>
+  <rect x="156" y="120" width="200" height="268" rx="24" fill="#FFF7ED"/>
+  <rect x="216" y="96" width="80" height="48" rx="16" fill="#FDBA74"/>
+  <rect x="190" y="196" width="132" height="18" rx="9" fill="#C2410C"/>
+  <rect x="190" y="244" width="132" height="18" rx="9" fill="#C2410C"/>
+  <rect x="190" y="292" width="84" height="18" rx="9" fill="#C2410C"/>
+</svg>

@@ -1,0 +1,34 @@
+# Rustypaste configuration for the TOS 7 package.
+# Copy this file to /Volume<N>/DockerAppData/rustypaste/config/config.toml,
+# replace CHANGE_ME_TOKEN with a long random secret, and make the file
+# readable by UID 1000. Full reference: https://github.com/orhun/rustypaste
+[config]
+refresh_rate = "1s"
+
+[server]
+address = "0.0.0.0:8000"
+max_content_length = "100MB"
+upload_path = "./upload"
+timeout = "30s"
+expose_version = false
+expose_list = false
+auth_tokens = ["CHANGE_ME_TOKEN"]
+handle_spaces = "replace"
+
+[landing_page]
+text = """
+Rustypaste. Submit files with:
+    curl -H 'Authorization: <token>' -F 'file=@example.txt' <server>
+This returns the URL of the uploaded file.
+"""
+content_type = "text/plain; charset=utf-8"
+
+[paste]
+random_url = { type = "petname", words = 2, separator = "-" }
+default_extension = "txt"
+duplicate_files = true
+mime_blacklist = [
+  "application/x-dosexec",
+  "application/java-archive",
+  "application/java-vm",
+]

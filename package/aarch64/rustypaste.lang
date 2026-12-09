@@ -1,0 +1,181 @@
+[zh-cn]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste 是极简的自托管文件与文本分享服务（pastebin）。用 curl 等工具通过简单的 HTTP POST 上传，即可获得一个短链接。上传需要密钥令牌。 开源软件，采用 MIT 许可证。 支持： https://github.com/orhun/rustypaste/issues"
+release_note = "1. 首次提供 Rustypaste 0.18.2 的 TOS 7 软件包，镜像已用 SHA-256 固定。</br>2. 网页界面：http://<NAS-IP>:18000"
+important = "首次启动前，请在应用数据目录中创建 config/config.toml（示例和辅助脚本见 https://github.com/v3nel/tos-rustypaste）。没有该文件，容器会停止。请在文件中设置 auth_tokens 以保护上传。 网页界面：http://<NAS-IP>:18000 需要 DockerEngine。以非 root 用户（UID 1000）运行。 Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[zh-hk]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste 是極簡的自行託管檔案與文字分享服務（pastebin）。用 curl 等工具透過簡單的 HTTP POST 上傳，即可取得短連結。上傳需要密鑰令牌。 開源軟件，採用 MIT 授權條款。 支援： https://github.com/orhun/rustypaste/issues"
+release_note = "1. 首次提供 Rustypaste 0.18.2 的 TOS 7 軟件包，映像已以 SHA-256 固定。</br>2. 網頁介面：http://<NAS-IP>:18000"
+important = "首次啟動前，請在應用程式資料目錄中建立 config/config.toml（範例和輔助腳本見 https://github.com/v3nel/tos-rustypaste）。沒有該檔案，容器會停止。請在檔案中設定 auth_tokens 以保護上傳。 網頁介面：http://<NAS-IP>:18000 需要 DockerEngine。以非 root 使用者（UID 1000）執行。 Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[en-us]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste is a minimal, self-hosted file and text sharing service (pastebin). Upload with a simple HTTP POST, for example with curl, and get back a short link. Uploads require a secret token. Open source software, MIT license. Support: https://github.com/orhun/rustypaste/issues"
+release_note = "1. First TOS 7 package of Rustypaste 0.18.2, image pinned by SHA-256.</br>2. Web interface: http://<NAS-IP>:18000"
+important = "Before the first start, create config/config.toml in the application data folder (an example and a helper script are at https://github.com/v3nel/tos-rustypaste). Without it the container stops. Set auth_tokens in that file to protect uploads. Web interface: http://<NAS-IP>:18000 Requires DockerEngine. Runs as non-root user 1000. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[ko-kr]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste는 최소한의 자체 호스팅 파일·텍스트 공유 서비스(pastebin)입니다. curl 등으로 간단한 HTTP POST 업로드를 하면 짧은 링크를 돌려줍니다. 업로드에는 비밀 토큰이 필요합니다. 오픈 소스 소프트웨어, MIT 라이선스. 지원: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Rustypaste 0.18.2의 첫 TOS 7 패키지이며 이미지는 SHA-256으로 고정되어 있습니다.</br>2. 웹 인터페이스: http://<NAS-IP>:18000"
+important = "첫 시작 전에 애플리케이션 데이터 폴더에 config/config.toml을 만드세요(예시와 도우미 스크립트: https://github.com/v3nel/tos-rustypaste). 없으면 컨테이너가 멈춥니다. 업로드를 보호하려면 이 파일에 auth_tokens를 설정하세요. 웹 인터페이스: http://<NAS-IP>:18000 DockerEngine이 필요합니다. root가 아닌 사용자(UID 1000)로 실행됩니다. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[ja-jp]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste は、最小限のセルフホスト型ファイル・テキスト共有サービス（pastebin）です。curl などでシンプルな HTTP POST を送ると短いリンクが返ります。アップロードには秘密のトークンが必要です。 オープンソースソフトウェア、MIT ライセンス。 サポート： https://github.com/orhun/rustypaste/issues"
+release_note = "1. Rustypaste 0.18.2 の最初の TOS 7 パッケージです。イメージは SHA-256 で固定されています。</br>2. Web インターフェース：http://<NAS-IP>:18000"
+important = "初回起動の前に、アプリのデータフォルダーに config/config.toml を作成してください（例とヘルパースクリプトは https://github.com/v3nel/tos-rustypaste）。ないとコンテナーは停止します。アップロードを保護するため、このファイルに auth_tokens を設定してください。 Web インターフェース：http://<NAS-IP>:18000 DockerEngine が必要です。非 root ユーザー（UID 1000）で実行されます。 Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[de-de]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste ist ein minimalistischer, selbst gehosteter Dienst zum Teilen von Dateien und Text (Pastebin). Hochladen per einfachem HTTP-POST, etwa mit curl, liefert einen kurzen Link. Uploads erfordern ein geheimes Token. Open-Source-Software, Lizenz MIT. Support: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Erstes TOS-7-Paket für Rustypaste 0.18.2, Image per SHA-256 fixiert.</br>2. Weboberfläche: http://<NAS-IP>:18000"
+important = "Legen Sie vor dem ersten Start config/config.toml im Datenordner der Anwendung an (Beispiel und Hilfsskript unter https://github.com/v3nel/tos-rustypaste). Ohne diese Datei stoppt der Container. Setzen Sie auth_tokens in der Datei, um Uploads zu schützen. Weboberfläche: http://<NAS-IP>:18000 Benötigt DockerEngine. Läuft als Nicht-root-Benutzer 1000. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[fr-fr]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste est un service minimaliste et auto-hébergé de partage de fichiers et de texte (pastebin). Un simple HTTP POST, par exemple avec curl, renvoie un lien court. Les envois exigent un jeton secret. Logiciel libre, licence MIT. Assistance : https://github.com/orhun/rustypaste/issues"
+release_note = "1. Premier paquet TOS 7 de Rustypaste 0.18.2, image épinglée par SHA-256.</br>2. Interface web : http://<NAS-IP>:18000"
+important = "Avant le premier démarrage, créez config/config.toml dans le dossier de données de l'application (exemple et script d'aide sur https://github.com/v3nel/tos-rustypaste). Sans ce fichier, le conteneur s'arrête. Définissez auth_tokens dans ce fichier pour protéger les envois. Interface web : http://<NAS-IP>:18000 Nécessite DockerEngine. Fonctionne avec l'utilisateur non root 1000. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[it-it]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste è un servizio minimale e self-hosted per condividere file e testo (pastebin). Un semplice HTTP POST, ad esempio con curl, restituisce un link breve. I caricamenti richiedono un token segreto. Software open source, licenza MIT. Supporto: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Primo pacchetto TOS 7 di Rustypaste 0.18.2, immagine fissata con SHA-256.</br>2. Interfaccia web: http://<NAS-IP>:18000"
+important = "Prima del primo avvio crea config/config.toml nella cartella dati dell'applicazione (esempio e script di aiuto su https://github.com/v3nel/tos-rustypaste). Senza questo file il container si ferma. Imposta auth_tokens nel file per proteggere i caricamenti. Interfaccia web: http://<NAS-IP>:18000 Richiede DockerEngine. Viene eseguito come utente non root 1000. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[es-es]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste es un servicio mínimo y autoalojado para compartir archivos y texto (pastebin). Con un simple HTTP POST, por ejemplo con curl, devuelve un enlace corto. Las subidas requieren un token secreto. Software de código abierto, licencia MIT. Soporte: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Primer paquete TOS 7 de Rustypaste 0.18.2, imagen fijada con SHA-256.</br>2. Interfaz web: http://<NAS-IP>:18000"
+important = "Antes del primer inicio, crea config/config.toml en la carpeta de datos de la aplicación (ejemplo y script de ayuda en https://github.com/v3nel/tos-rustypaste). Sin ese archivo el contenedor se detiene. Define auth_tokens en el archivo para proteger las subidas. Interfaz web: http://<NAS-IP>:18000 Requiere DockerEngine. Se ejecuta como usuario no root 1000. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[hu-hu]
+name = "Rustypaste"
+auth = "Venel"
+descript = "A Rustypaste minimális, saját üzemeltetésű fájl- és szövegmegosztó szolgáltatás (pastebin). Egyszerű HTTP POST-tal, például curllel feltöltve rövid hivatkozást kap vissza. A feltöltéshez titkos token kell. Nyílt forráskódú szoftver, MIT licenc. Támogatás: https://github.com/orhun/rustypaste/issues"
+release_note = "1. A(z) Rustypaste 0.18.2 első TOS 7 csomagja, a kép SHA-256 azonosítóval rögzítve.</br>2. Webes felület: http://<NAS-IP>:18000"
+important = "Az első indítás előtt hozza létre a config/config.toml fájlt az alkalmazás adatmappájában (példa és segédszkript: https://github.com/v3nel/tos-rustypaste). Enélkül a konténer leáll. A feltöltések védelméhez állítsa be az auth_tokens értékét a fájlban. Webes felület: http://<NAS-IP>:18000 DockerEngine szükséges. Nem root felhasználóként (1000) fut. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[pl-pl]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste to minimalistyczna, samodzielnie hostowana usługa udostępniania plików i tekstu (pastebin). Prosty HTTP POST, np. z curl, zwraca krótki link. Wysyłanie wymaga tajnego tokenu. Oprogramowanie open source, licencja MIT. Wsparcie: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Pierwszy pakiet TOS 7 dla Rustypaste 0.18.2, obraz przypięty przez SHA-256.</br>2. Interfejs WWW: http://<NAS-IP>:18000"
+important = "Przed pierwszym uruchomieniem utwórz config/config.toml w folderze danych aplikacji (przykład i skrypt pomocniczy: https://github.com/v3nel/tos-rustypaste). Bez tego pliku kontener się zatrzyma. Ustaw auth_tokens w pliku, aby chronić wysyłanie. Interfejs WWW: http://<NAS-IP>:18000 Wymaga DockerEngine. Działa jako użytkownik inny niż root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[tr-tr]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste, asgari düzeyde, kendi kendine barındırılan bir dosya ve metin paylaşım hizmetidir (pastebin). curl gibi bir araçla basit bir HTTP POST gönderince kısa bir bağlantı döner. Yüklemeler gizli bir belirteç gerektirir. Açık kaynak yazılım, MIT lisansı. Destek: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Rustypaste 0.18.2 için ilk TOS 7 paketi; imaj SHA-256 ile sabitlenmiştir.</br>2. Web arayüzü: http://<NAS-IP>:18000"
+important = "İlk başlatmadan önce uygulama veri klasöründe config/config.toml oluşturun (örnek ve yardımcı betik: https://github.com/v3nel/tos-rustypaste). Bu dosya olmadan kapsayıcı durur. Yüklemeleri korumak için dosyada auth_tokens ayarlayın. Web arayüzü: http://<NAS-IP>:18000 DockerEngine gerekir. Root olmayan kullanıcıyla (1000) çalışır. Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[ru-ru]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste — минималистичный самостоятельно размещаемый сервис обмена файлами и текстом (pastebin). Простой HTTP POST, например через curl, возвращает короткую ссылку. Для загрузки нужен секретный токен. Программное обеспечение с открытым исходным кодом, лицензия MIT. Поддержка: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Первый пакет TOS 7 для Rustypaste 0.18.2, образ закреплён по SHA-256.</br>2. Веб-интерфейс: http://<NAS-IP>:18000"
+important = "Перед первым запуском создайте config/config.toml в папке данных приложения (пример и вспомогательный скрипт: https://github.com/v3nel/tos-rustypaste). Без него контейнер остановится. Задайте auth_tokens в этом файле, чтобы защитить загрузки. Веб-интерфейс: http://<NAS-IP>:18000 Требуется DockerEngine. Работает от пользователя без прав root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[pt-pt]
+name = "Rustypaste"
+auth = "Venel"
+descript = "O Rustypaste é um serviço mínimo e auto-alojado de partilha de ficheiros e texto (pastebin). Um simples HTTP POST, por exemplo com curl, devolve uma ligação curta. Os envios exigem um token secreto. Software de código aberto, licença MIT. Suporte: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Primeiro pacote TOS 7 de Rustypaste 0.18.2, imagem fixada por SHA-256.</br>2. Interface web: http://<NAS-IP>:18000"
+important = "Antes do primeiro arranque, crie config/config.toml na pasta de dados da aplicação (exemplo e script de ajuda em https://github.com/v3nel/tos-rustypaste). Sem esse ficheiro o contentor para. Defina auth_tokens no ficheiro para proteger os envios. Interface web: http://<NAS-IP>:18000 Requer DockerEngine. Executa-se como utilizador não root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[cs-cz]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste je minimalistická, samostatně provozovaná služba pro sdílení souborů a textu (pastebin). Jednoduchý HTTP POST, například pomocí curl, vrátí krátký odkaz. Nahrávání vyžaduje tajný token. Open source software, licence MIT. Podpora: https://github.com/orhun/rustypaste/issues"
+release_note = "1. První balíček TOS 7 pro Rustypaste 0.18.2, image je připnut pomocí SHA-256.</br>2. Webové rozhraní: http://<NAS-IP>:18000"
+important = "Před prvním spuštěním vytvořte config/config.toml ve složce dat aplikace (příklad a pomocný skript: https://github.com/v3nel/tos-rustypaste). Bez něj se kontejner zastaví. Nastavte v souboru auth_tokens, aby bylo nahrávání chráněno. Webové rozhraní: http://<NAS-IP>:18000 Vyžaduje DockerEngine. Běží pod uživatelem bez práv root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[da-dk]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste er en minimal, selvhostet tjeneste til deling af filer og tekst (pastebin). Et enkelt HTTP POST, for eksempel med curl, giver et kort link tilbage. Upload kræver et hemmeligt token. Open source-software, licens MIT. Support: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Første TOS 7-pakke til Rustypaste 0.18.2, image fastlåst med SHA-256.</br>2. Webgrænseflade: http://<NAS-IP>:18000"
+important = "Før første start skal du oprette config/config.toml i programmets datamappe (eksempel og hjælpescript på https://github.com/v3nel/tos-rustypaste). Uden filen stopper containeren. Sæt auth_tokens i filen for at beskytte upload. Webgrænseflade: http://<NAS-IP>:18000 Kræver DockerEngine. Kører som bruger uden root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[nl-nl]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste is een minimalistische, zelf te hosten dienst om bestanden en tekst te delen (pastebin). Een eenvoudige HTTP POST, bijvoorbeeld met curl, levert een korte link op. Uploaden vereist een geheim token. Opensourcesoftware, licentie MIT. Ondersteuning: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Eerste TOS 7-pakket van Rustypaste 0.18.2, image vastgezet met SHA-256.</br>2. Webinterface: http://<NAS-IP>:18000"
+important = "Maak vóór de eerste start config/config.toml aan in de gegevensmap van de toepassing (voorbeeld en hulpscript op https://github.com/v3nel/tos-rustypaste). Zonder dit bestand stopt de container. Stel auth_tokens in het bestand in om uploads te beveiligen. Webinterface: http://<NAS-IP>:18000 Vereist DockerEngine. Draait als gebruiker zonder root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[nb-no]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste er en minimal, selvdrevet tjeneste for deling av filer og tekst (pastebin). En enkel HTTP POST, for eksempel med curl, gir en kort lenke tilbake. Opplasting krever et hemmelig token. Åpen kildekode, lisens MIT. Støtte: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Første TOS 7-pakke for Rustypaste 0.18.2, imaget er festet med SHA-256.</br>2. Nettgrensesnitt: http://<NAS-IP>:18000"
+important = "Før første oppstart oppretter du config/config.toml i programmets datamappe (eksempel og hjelpeskript på https://github.com/v3nel/tos-rustypaste). Uten filen stopper containeren. Sett auth_tokens i filen for å beskytte opplasting. Nettgrensesnitt: http://<NAS-IP>:18000 Krever DockerEngine. Kjører som bruker uten root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[sv-se]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste är en minimal, självhostad tjänst för delning av filer och text (pastebin). En enkel HTTP POST, till exempel med curl, ger en kort länk tillbaka. Uppladdning kräver en hemlig token. Programvara med öppen källkod, licens MIT. Support: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Första TOS 7-paketet för Rustypaste 0.18.2, avbilden är fastlåst med SHA-256.</br>2. Webbgränssnitt: http://<NAS-IP>:18000"
+important = "Skapa config/config.toml i programmets datamapp före första start (exempel och hjälpskript finns på https://github.com/v3nel/tos-rustypaste). Utan filen stannar containern. Ange auth_tokens i filen för att skydda uppladdning. Webbgränssnitt: http://<NAS-IP>:18000 Kräver DockerEngine. Körs som icke-root-användare (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[el-gr]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Το Rustypaste είναι μια ελάχιστη, αυτοφιλοξενούμενη υπηρεσία κοινής χρήσης αρχείων και κειμένου (pastebin). Ένα απλό HTTP POST, π.χ. με curl, επιστρέφει έναν σύντομο σύνδεσμο. Οι μεταφορτώσεις απαιτούν μυστικό διακριτικό. Λογισμικό ανοικτού κώδικα, άδεια MIT. Υποστήριξη: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Πρώτο πακέτο TOS 7 για το Rustypaste 0.18.2, η εικόνα είναι καρφωμένη με SHA-256.</br>2. Διεπαφή ιστού: http://<NAS-IP>:18000"
+important = "Πριν από την πρώτη εκκίνηση δημιουργήστε το config/config.toml στον φάκελο δεδομένων της εφαρμογής (παράδειγμα και βοηθητικό σενάριο στο https://github.com/v3nel/tos-rustypaste). Χωρίς αυτό το αρχείο το κοντέινερ σταματά. Ορίστε auth_tokens στο αρχείο για να προστατεύσετε τις μεταφορτώσεις. Διεπαφή ιστού: http://<NAS-IP>:18000 Απαιτεί DockerEngine. Εκτελείται ως χρήστης χωρίς root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[ro-ro]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste este un serviciu minimal, autogăzduit, de partajare a fișierelor și textului (pastebin). Un simplu HTTP POST, de exemplu cu curl, returnează un link scurt. Încărcările necesită un token secret. Software open source, licență MIT. Asistență: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Primul pachet TOS 7 pentru Rustypaste 0.18.2, imaginea este fixată prin SHA-256.</br>2. Interfață web: http://<NAS-IP>:18000"
+important = "Înainte de prima pornire, creați config/config.toml în folderul de date al aplicației (exemplu și script ajutător la https://github.com/v3nel/tos-rustypaste). Fără el, containerul se oprește. Setați auth_tokens în fișier pentru a proteja încărcările. Interfață web: http://<NAS-IP>:18000 Necesită DockerEngine. Rulează ca utilizator non-root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[th-th]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste คือบริการแชร์ไฟล์และข้อความ (pastebin) แบบเรียบง่ายที่โฮสต์เอง อัปโหลดด้วย HTTP POST ง่าย ๆ เช่นผ่าน curl แล้วจะได้ลิงก์สั้นกลับมา การอัปโหลดต้องใช้โทเคนลับ ซอฟต์แวร์โอเพนซอร์ส ใบอนุญาต MIT การสนับสนุน: https://github.com/orhun/rustypaste/issues"
+release_note = "1. แพ็กเกจ TOS 7 รุ่นแรกของ Rustypaste 0.18.2 อิมเมจถูกตรึงด้วย SHA-256</br>2. เว็บอินเทอร์เฟซ: http://<NAS-IP>:18000"
+important = "ก่อนเริ่มทำงานครั้งแรก ให้สร้าง config/config.toml ในโฟลเดอร์ข้อมูลของแอป (ตัวอย่างและสคริปต์ช่วยเหลืออยู่ที่ https://github.com/v3nel/tos-rustypaste) หากไม่มีไฟล์นี้คอนเทนเนอร์จะหยุดทำงาน ตั้งค่า auth_tokens ในไฟล์เพื่อป้องกันการอัปโหลด เว็บอินเทอร์เฟซ: http://<NAS-IP>:18000 ต้องใช้ DockerEngine ทำงานด้วยผู้ใช้ที่ไม่ใช่ root (UID 1000) Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[vi-vn]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste là dịch vụ chia sẻ tệp và văn bản (pastebin) tối giản, tự lưu trữ. Gửi HTTP POST đơn giản, ví dụ bằng curl, sẽ nhận lại một liên kết ngắn. Việc tải lên cần một mã token bí mật. Phần mềm mã nguồn mở, giấy phép MIT. Hỗ trợ: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Gói TOS 7 đầu tiên của Rustypaste 0.18.2, image được cố định bằng SHA-256.</br>2. Giao diện web: http://<NAS-IP>:18000"
+important = "Trước lần khởi động đầu tiên, hãy tạo config/config.toml trong thư mục dữ liệu của ứng dụng (ví dụ và tập lệnh hỗ trợ tại https://github.com/v3nel/tos-rustypaste). Thiếu tệp này, container sẽ dừng. Hãy đặt auth_tokens trong tệp để bảo vệ việc tải lên. Giao diện web: http://<NAS-IP>:18000 Yêu cầu DockerEngine. Chạy bằng người dùng không phải root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[id-id]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste adalah layanan berbagi berkas dan teks (pastebin) minimalis yang di-host sendiri. HTTP POST sederhana, misalnya dengan curl, mengembalikan tautan pendek. Unggahan memerlukan token rahasia. Perangkat lunak sumber terbuka, lisensi MIT. Dukungan: https://github.com/orhun/rustypaste/issues"
+release_note = "1. Paket TOS 7 pertama untuk Rustypaste 0.18.2, image dikunci dengan SHA-256.</br>2. Antarmuka web: http://<NAS-IP>:18000"
+important = "Sebelum dijalankan pertama kali, buat config/config.toml di folder data aplikasi (contoh dan skrip bantu ada di https://github.com/v3nel/tos-rustypaste). Tanpa berkas ini kontainer berhenti. Setel auth_tokens di berkas itu untuk melindungi unggahan. Antarmuka web: http://<NAS-IP>:18000 Memerlukan DockerEngine. Berjalan sebagai pengguna non-root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[ar-sa]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste خدمة بسيطة ومستضافة ذاتيًا لمشاركة الملفات والنصوص (pastebin). يكفي إرسال طلب HTTP POST، مثلًا عبر curl، لتحصل على رابط قصير. تتطلب عمليات الرفع رمزًا سريًا. برنامج مفتوح المصدر بترخيص MIT. الدعم: https://github.com/orhun/rustypaste/issues"
+release_note = "1. أول حزمة TOS 7 لـ Rustypaste 0.18.2، والصورة مثبّتة بـ SHA-256.</br>2. واجهة الويب: http://<NAS-IP>:18000"
+important = "قبل أول تشغيل، أنشئ config/config.toml في مجلد بيانات التطبيق (مثال ونص مساعد على https://github.com/v3nel/tos-rustypaste). بدون هذا الملف تتوقف الحاوية. اضبط auth_tokens في الملف لحماية عمليات الرفع. واجهة الويب: http://<NAS-IP>:18000 يتطلب DockerEngine. يعمل بمستخدم غير root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
+
+[he-il]
+name = "Rustypaste"
+auth = "Venel"
+descript = "Rustypaste הוא שירות מינימלי לאירוח עצמי לשיתוף קבצים וטקסט (pastebin). בקשת HTTP POST פשוטה, למשל באמצעות curl, מחזירה קישור קצר. העלאה דורשת אסימון סודי. תוכנה בקוד פתוח, רישיון MIT. תמיכה: https://github.com/orhun/rustypaste/issues"
+release_note = "1. חבילת TOS 7 ראשונה של Rustypaste 0.18.2, התמונה מקובעת באמצעות SHA-256.</br>2. ממשק אינטרנט: http://<NAS-IP>:18000"
+important = "לפני ההפעלה הראשונה צרו את config/config.toml בתיקיית הנתונים של האפליקציה (דוגמה וסקריפט עזר ב-https://github.com/v3nel/tos-rustypaste). בלעדיו הקונטיינר נעצר. הגדירו auth_tokens בקובץ כדי להגן על ההעלאות. ממשק אינטרנט: http://<NAS-IP>:18000 דורש DockerEngine. פועל כמשתמש שאינו root (1000). Copyright (c) 2021-2024 Orhun Parmaksız."
