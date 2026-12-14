@@ -76,6 +76,8 @@ for tag, body in fields.items():
         raise SystemExit(f"{tag} descript has no support link")
     if body["auth"] != publisher:
         raise SystemExit(f"{tag} auth must be {publisher}")
+    if "PRIVACY.md" not in body.get("release_note", ""):
+        raise SystemExit(f"{tag} release_note must mention PRIVACY.md")
 
 if svg.startswith(b"\xef\xbb\xbf"):
     raise SystemExit("svg has a BOM")
@@ -103,13 +105,32 @@ for p in host_ports:
     if p in reserved_ports:
         raise SystemExit(f"host port {p} is reserved")
 
+def embedded_config(tmpl: str) -> str:
+    body = tmpl.split("<< 'ENDCFG'\n", 1)[1].split("ENDCFG", 1)[0]
+    lines = body.split("\n")
+    while lines and not lines[-1].strip():
+        lines.pop()
+    indents = [len(line) - len(line.lstrip(" ")) for line in lines if line.strip()]
+    n = min(indents) if indents else 0
+    dedented = "\n".join(line[n:] if line.startswith(" " * n) else line for line in lines)
+    return dedented.replace("$$", "$") + "\n"
+
+example_cfg = (root / "examples/config.toml").read_text(encoding="utf-8")
+if embedded_config(compose_tmpl) != example_cfg:
+    raise SystemExit("embedded config.toml does not match examples/config.toml")
+
 repo, tag = lock["repository"], lock["tag"]
+setup = lock["setup_image"]
 member_names = ["config.ini", f"{app_id}.lang", f"{app_id}.svg", "docker-compose.yml"]
 for platform, info in lock["platforms"].items():
     digest = info["manifest_digest"]
     if not digest.startswith("sha256:") or len(digest) != 7 + 64:
         raise SystemExit(f"bad digest for {platform}")
     image_ref = f"{repo}:{tag}@{digest}"
+    setup_digest = setup["platforms"][platform]["manifest_digest"]
+    if not setup_digest.startswith("sha256:") or len(setup_digest) != 7 + 64:
+        raise SystemExit(f"bad setup digest for {platform}")
+    setup_ref = f"{setup['repository']}:{setup['tag']}@{setup_digest}"
 
     config = config_tmpl.replace("@PLATFORM@", platform)
     if "@" in config:
@@ -140,13 +161,21 @@ for platform, info in lock["platforms"].items():
         raise SystemExit(f"publisher must be {publisher}")
     if parsed["version"] != lock["version"]:
         raise SystemExit("config version differs from image-lock version")
+    version_low = parsed["version"].lower()
+    if any(marker in version_low for marker in ("alpha", "beta", "rc")):
+        raise SystemExit("version must not contain alpha, beta, or rc")
+    if parsed.get("beta") is not False:
+        raise SystemExit("beta must be false")
+    privacy = "https://github.com/v3nel/tos-rustypaste/blob/main/PRIVACY.md"
+    if parsed["help"] != privacy:
+        raise SystemExit("help must point at PRIVACY.md")
     for reserved in ("host_network", "container_runtime", "sandbox", "auto_update",
                      "upstream_url", "license", "min_memory", "min_cpu", "min_disk"):
         if reserved in parsed:
             raise SystemExit(f"reserved config field {reserved}")
 
-    compose = compose_tmpl.replace("@IMAGE_REF@", image_ref)
-    if "@IMAGE_REF@" in compose:
+    compose = compose_tmpl.replace("@IMAGE_REF@", image_ref).replace("@SETUP_IMAGE_REF@", setup_ref)
+    if "@IMAGE_REF@" in compose or "@SETUP_IMAGE_REF@" in compose:
         raise SystemExit("image ref was not substituted")
     lowered = compose.lower()
     for banned in ("privileged", "network_mode", "docker.sock", "ghcr.io", "quay.io",
@@ -178,6 +207,10 @@ for platform, info in lock["platforms"].items():
                 raise SystemExit(f"comment inside {in_seq} sequence")
             elif " #" in stripped:
                 raise SystemExit(f"inline comment inside {in_seq} sequence")
+            elif in_seq == "volume" and (
+                stripped.startswith("- ./") or stripped.startswith("- './") or stripped.startswith('- "./')
+            ):
+                raise SystemExit("relative ./ bind mount is not allowed")
 
     out_dir = root / "package" / platform
     out_dir.mkdir(parents=True, exist_ok=True)

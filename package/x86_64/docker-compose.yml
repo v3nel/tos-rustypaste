@@ -1,28 +1,157 @@
 # Rustypaste for TOS 7. File and text sharing (pastebin).
-# BEFORE THE FIRST START create config/config.toml in the application data
-# folder (/Volume<N>/DockerAppData/rustypaste/config/config.toml). Without it the
-# container stops with "config.toml is not found". An example and a helper script
-# that writes it with a random upload token are in the packaging repository:
-# https://github.com/v3nel/tos-rustypaste (examples/config.toml, scripts/prepare-config.sh).
-# The image is a bare scratch image (one binary, no shell), so it has no healthcheck.
-# Timezone is not set. Chapter 9: the container reads the NAS host timezone.
-# Guide chapter 9: no comments inside the volumes or ports sequences.
+# rustypaste-setup stays running. On first start it writes /app/config/config.toml
+# and a random upload token at /app/config/auth_token (mode 600). It does not
+# print the token. rustypaste starts after that service is healthy.
+# HOME is the writable upload mount. Timezone is not set: the container reads
+# the NAS host timezone (guide chapter 9, rule 7).
+# No comments inside the volumes or ports sequences (guide chapter 9, rule 3).
 
 version: "3.8"
 
 services:
+  rustypaste-setup:
+    image: busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+    container_name: rustypaste-setup
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - HOME=/app/upload
+    volumes:
+      - /Volume1/DockerAppData/rustypaste/config:/app/config
+      - /Volume1/DockerAppData/rustypaste/upload:/app/upload
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        trap 'exit 0' TERM INT
+        cfg=/app/config/config.toml
+        tok=/app/config/auth_token
+        if [ ! -s "$$tok" ]; then
+          umask 077
+          t=$$(cat /proc/sys/kernel/random/uuid /proc/sys/kernel/random/uuid | tr -d "\n-" | head -c 40)
+          if [ "$${#t}" -lt 32 ]; then
+            echo "could not generate an upload token" >&2
+            exit 1
+          fi
+          printf '%s\n' "$$t" > "$$tok.tmp"
+          mv "$$tok.tmp" "$$tok"
+        fi
+        if [ ! -s "$$cfg" ]; then
+          umask 022
+          cat > "$$cfg.tmp" << 'ENDCFG'
+        # Generated for TerraMaster TOS from the Rustypaste v0.18.2 default config
+        # (https://github.com/orhun/rustypaste/blob/v0.18.2/config.toml).
+        # Inactive upstream options are omitted. Upload authentication is not stored
+        # here: the setup service writes a random token to auth_token beside this
+        # file, and the server reads it from AUTH_TOKENS_FILE. This file is written
+        # once and is not replaced on later starts.
+        [config]
+        refresh_rate = "1s"
+
+        [server]
+        address = "0.0.0.0:8000"
+        max_content_length = "10MB"
+        upload_path = "/app/upload"
+        timeout = "30s"
+        expose_version = false
+        expose_list = false
+        handle_spaces = "replace"
+
+        [landing_page]
+        text = """
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Rustypaste</title>
+        </head>
+        <body>
+        <h1>Rustypaste</h1>
+        <p>This page is the local landing page for the paste service on this NAS.</p>
+        <p>Upload a file with curl. Replace the token and the address.</p>
+        <pre>curl -H "Authorization: TOKEN" -F "file=@example.txt" "http://NAS:18000"</pre>
+        <p>The reply is the link of the uploaded file. Opening that link does not require the token. The file list is not public.</p>
+        <p>The upload token is created on first start and stored in the application data folder as config/auth_token (mode 600, owner 1000). It is not printed in the container log.</p>
+        <p>Files stay on this NAS until you delete them. Set paste.default_expiry in config.toml if they should expire.</p>
+        <p>Upstream project: https://github.com/orhun/rustypaste</p>
+        </body>
+        </html>
+        """
+        content_type = "text/html; charset=utf-8"
+
+        [paste]
+        random_url = { type = "petname", words = 2, separator = "-" }
+        default_extension = "txt"
+        duplicate_files = true
+        mime_override = [
+          { mime = "image/jpeg", regex = "^.*\\.jpg$$" },
+          { mime = "image/png", regex = "^.*\\.png$$" },
+          { mime = "image/svg+xml", regex = "^.*\\.svg$$" },
+          { mime = "video/webm", regex = "^.*\\.webm$$" },
+          { mime = "video/x-matroska", regex = "^.*\\.mkv$$" },
+          { mime = "application/octet-stream", regex = "^.*\\.bin$$" },
+          { mime = "text/plain", regex = "^.*\\.(log|txt|diff|sh|rs|toml)$$" },
+        ]
+        mime_blacklist = [
+          "application/x-dosexec",
+          "application/java-archive",
+          "application/java-vm",
+          "audio/",
+        ]
+        text_mime_overrides = [
+          "application/toml",
+          "application/yaml",
+          "application/x-yaml",
+        ]
+        delete_expired_files = { enabled = true, interval = "1h" }
+        ENDCFG
+          mv "$$cfg.tmp" "$$cfg"
+        fi
+        while true; do
+          sleep 3600 &
+          wait $$!
+        done
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/bin/sh", "-c", "test -s /app/config/config.toml && test -s /app/config/auth_token"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 1s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 64M
+
   rustypaste:
     image: orhunp/rustypaste:0.18.2@sha256:695cd683d089268ba275a94df7297b0eb38d1cda2b012651308f863cb6639597
     container_name: rustypaste
     restart: unless-stopped
     user: "1000:1000"
+    depends_on:
+      rustypaste-setup:
+        condition: service_healthy
     ports:
       - "18000:8000"
-    volumes:
-      - ./config:/app/config
-      - ./upload:/app/upload
     environment:
+      - HOME=/app/upload
       - CONFIG=/app/config/config.toml
+      - AUTH_TOKENS_FILE=/app/config/auth_token
+      - SERVER__ADDRESS=0.0.0.0:8000
+    volumes:
+      - /Volume1/DockerAppData/rustypaste/config:/app/config
+      - /Volume1/DockerAppData/rustypaste/upload:/app/upload
     cap_drop:
       - ALL
     security_opt:

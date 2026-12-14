@@ -1,116 +1,172 @@
-# Rustypaste for TOS 7 App Center
+# Rustypaste
 
-Packaging repository: **tos-rustypaste** — https://github.com/v3nel/tos-rustypaste
+Minimal file and text paste service for TerraMaster TOS 7 App Center. A plain HTTP POST, for example with curl, returns a short link. The application is [Rustypaste](https://github.com/orhun/rustypaste) 0.18.2 by Orhun Parmaksız. This repository is the TOS package, version **0.18.3**, publisher **Venel**.
 
-This tree builds two TerraMaster TOS 7 App Center Docker packages for [Rustypaste](https://github.com/orhun/rustypaste), a minimal, self-hosted file and text sharing service (pastebin). A plain HTTP POST, for example with `curl`, returns a short link. One archive per architecture, from the same sources: `x86_64` (AMD64) and `aarch64` (ARM64).
+One app id, `rustypaste`, and two archives: `x86_64` and `aarch64`.
 
-The packaging in this repository (Compose templates, language file, icon, build scripts and this README) is Copyright (c) 2026 Venel, under the MIT License in `LICENSE`. Rustypaste itself remains Copyright (c) 2021-2024 Orhun Parmaksız, MIT. This repository does not vendor the application. See `NOTICE`.
+## Features
 
-`publisher` in `config.ini` and `auth` in all 26 language sections are `Venel`. `help` stays the upstream issue tracker, https://github.com/orhun/rustypaste/issues. `official` stays https://github.com/orhun/rustypaste. No `TZ` value is set: the NAS decides the timezone (guide chapter 9, rule 7).
+- Landing page at `http://<NAS-IP>:18000/` (HTML, no scripts)
+- Uploads require a random token created on the NAS at first start
+- Downloads of a known link do not require the token
+- The file list is not public
+- Data stays on the NAS. See [PRIVACY.md](PRIVACY.md)
 
-Pinned image, Docker Hub only: `orhunp/rustypaste:0.18.2`. The image is a bare `scratch` image (one static binary, no shell), runs as `1000:1000`, and has no healthcheck.
+## Installation
 
-| TOS architecture | OCI manifest |
+1. TOS 7.0 or newer, with **DockerEngine** installed and enabled.
+2. Install the archive that matches the CPU (`uname -m`: `x86_64` or `aarch64`) from the App Center.
+3. Start Rustypaste. No manual config file is required before the first start.
+
+The package does not set `TZ`. The container uses the NAS host timezone.
+
+## Usage
+
+1. Open `http://<NAS-IP>:18000/`. The page is static HTML and loads without contacting another host.
+2. Read the upload token (below) and send a file:
+
+```bash
+curl -H "Authorization: <token>" -F "file=@example.txt" "http://<NAS-IP>:18000"
+```
+
+The reply is the file URL. `curl` that URL to download it. A request without the token is rejected (HTTP 401).
+
+## Configuration
+
+On first start, `rustypaste-setup` writes two files and then keeps running (it is not a one-shot init container):
+
+| File | Role |
 |---|---|
-| `x86_64` (linux/amd64) | `sha256:695cd683d089268ba275a94df7297b0eb38d1cda2b012651308f863cb6639597` |
-| `aarch64` (linux/arm64) | `sha256:26fd87f7b1531ee8f61940c41b3f05db500cf25f414d750e5ed310ad47bb04c2` |
+| `config/config.toml` | Server settings, from the Rustypaste v0.18.2 default, with the listen address `0.0.0.0:8000`, the upload directory `/app/upload`, and an HTML landing page. Mode 644. Not replaced if it already exists. |
+| `config/auth_token` | One random token, 40 hex characters, mode 600. Not replaced if it already exists. Not printed in the container log. |
 
-Host port `18000`. **Rustypaste needs a `config.toml` before its first start**: without it the container exits with `config.toml is not found` and restarts in a loop. `scripts/prepare-config.sh` (run as root on the NAS) writes `config/config.toml` from `examples/config.toml` with a random upload token; uploads without the token are refused (HTTP 401). The container runs with `cap_drop: ALL` and `no-new-privileges`. Uploads are kept in `./upload`.
+`HOME` is `/app/upload` for both containers, and Rustypaste is pointed at the config with `CONFIG=/app/config/config.toml` and `AUTH_TOKENS_FILE=/app/config/auth_token`.
 
-Build both archives and run the official self-test: `make`. Official self-test on 9 December 2026 (`TOSAppSelfTestingTool` 1.0.3), both archives and both source directories: **check passed, 1 warning** (`D16`: relative `./config` and `./upload` bind mounts, a supported form per guide 9.3).
+The same text as the generated `config.toml` is in `examples/config.toml`. After the first start, edit the copy under the application data root. Restart the app to pick up changes. To issue a new token, stop the app, delete `config/auth_token`, and start again. Deleting `config.toml` regenerates the default file and drops your edits.
 
-| Archive | SHA-256 |
+Read the token on the NAS:
+
+```bash
+sudo cat /Volume1/DockerAppData/rustypaste/config/auth_token
+```
+
+`/Volume1` is the path in the Compose template. If the app was installed on another volume, use that volume's `DockerAppData/rustypaste/config/auth_token`. `scripts/prepare-config.sh /VolumeN` prints the same paths and the token when the file is readable. It does not create or overwrite anything.
+
+Largest upload is 10 MB (`max_content_length`), the upstream default. Windows executables, Java archives, and audio types are refused (`mime_blacklist`). Pastes do not expire unless you set `paste.default_expiry`.
+
+## Ports
+
+| Port | Protocol | Purpose |
+|---|---|---|
+| 18000 | TCP, HTTP | Host port published to container port 8000. Landing page, upload, and download. |
+
+18000 is outside the TOS reserved set (22, 80, 443, 445, 3306, 5050, 5432, 6379, 8181, 8443). The setup service publishes no port.
+
+## Volumes
+
+Absolute bind mounts, the form in the Docker template (guide chapter 9). The platform places them under `/Volume<N>/DockerAppData/rustypaste/`. There is no relative `./` mount and no named volume.
+
+| Host path in Compose | In the container | Contents |
+|---|---|---|
+| `/Volume1/DockerAppData/rustypaste/config` | `/app/config` | `config.toml`, `auth_token` |
+| `/Volume1/DockerAppData/rustypaste/upload` | `/app/upload` | Uploaded files |
+
+Both services run as `1000:1000`. The platform chowns these directories to that user before start (guide 9.6.1). Files the containers create are owned by UID 1000.
+
+## Permissions
+
+| Permission | Justification |
 |---|---|
-| `dist/rustypaste_x86_64.tar.gz` | `6115178723e7f44fca6e46881eee52dce276eb7e7ce4f3ef6515db53e13b9e1e` |
-| `dist/rustypaste_aarch64.tar.gz` | `97a9002b706a3bf0dd4c8cbeb9295ada490ace2af143bc9d460543b07a5ee2d6` |
+| Network: port 18000 | Web UI, upload, and download |
+| File system: `/Volume<N>/DockerAppData/rustypaste/` | Configuration, token, and uploads |
+| User: `rustypaste` (container UID 1000) | Both containers run as 1000:1000, with `cap_drop: ALL` and `no-new-privileges` |
+| Shared folder: none | Docker apps do not use TNAS shared folders |
 
-The same sums are in `SHA256SUMS`. The build is reproducible. Not verified on a real TOS NAS: see the test table below.
+No root, no `--privileged`, no host network, no Docker socket.
 
----
+## Runtime files
 
-# Paquet TOS 7 App Center pour Rustypaste
+Paths are under the application data root `/Volume<N>/DockerAppData/rustypaste/`. The package does not write the NAS `/tmp`.
 
-Paquet Docker pour le centre d'applications TerraMaster TOS 7 : [Rustypaste](https://github.com/orhun/rustypaste) (MIT), service minimaliste et auto-hébergé de partage de fichiers et de texte (pastebin) : un simple HTTP POST, par exemple avec `curl`, renvoie un lien court. Deux archives, `x86_64` (AMD64) et `aarch64` (ARM64), à partir des mêmes sources.
+| Path | Purpose | Format | Created when | Growth | Lifecycle |
+|---|---|---|---|---|---|
+| `config/config.toml` | Server configuration | TOML | First start, if missing | Under 100 KB | Kept across restart and reinstall |
+| `config/auth_token` | Upload token | One text line | First start, if missing | 41 bytes | Kept; mode 600 |
+| `upload/` | Ordinary pastes | File bytes | On upload | Up to 10 MB each | Kept until you delete them |
+| `upload/oneshot/`, `upload/url/`, `upload/oneshot_url/`, `upload/protected/` | Directories for those paste types | Directories | When the server starts | Empty until used | Kept |
+| Container logs | Request log | Docker json-file | While running | 10 MB × 3 files | Docker rotates them. The token is not logged |
 
-Guide suivi : [terramaster-tos/tos-app-pkg-tools](https://github.com/terramaster-tos/tos-app-pkg-tools) **v2.7**, chapitres 8, 9, 15 et 16. Outil officiel : `TOSAppSelfTestingTool` **v1.0.3-beta**.
+## Uninstall
 
-## Ce qui a été construit
+Docker apps are not upgraded in place (guide 9.6.2). A newer package means uninstall, then install.
 
-Chaque archive contient exactement les quatre fichiers du chapitre 9.2 : `config.ini`, `rustypaste.lang` (26 langues), `rustypaste.svg` (icône originale, pas le logo amont) et `docker-compose.yml` (Compose 3.8, image épinglée par empreinte, utilisateur `1000:1000`, contrôle de santé).
+Uninstall with the default "keep data" leaves `/Volume<N>/DockerAppData/rustypaste/`, including the token and the uploads. Choose delete-data on uninstall to remove that directory. `docker compose down` does not delete it.
 
-| Chemin | Contenu |
-|---|---|
-| `package/templates/` | Modèles `config.ini` et `docker-compose.yml` |
-| `package/common/` | Fichier de langue et icône |
-| `package/x86_64/`, `package/aarch64/` | Arbres rendus |
-| `image-lock.json` | Version et empreintes SHA-256 |
-| `scripts/build.sh`, `Makefile` | Construction et contrôle |
-| `dist/` | Archives, sommes SHA-256, rapports de l'outil officiel |
-| `LICENSE` / `NOTICE` | MIT pour le packaging (Venel) ; Rustypaste reste MIT |
-
-L'identifiant est `rustypaste`. Catégories : `Utilities`, `Web_Services`. Interface web minimale (page d'accueil texte) sur le port `18000` : `path` = `http://${ip}:18000`, `open_path` = `true`, `x-app-meta` présent. Le Compose n'a **pas de contrôle de santé** : l'image est vide (`scratch`), sans shell ni `wget`, et le binaire n'a pas de sous-commande de test.
-
-## Version épinglée
-
-Image `orhunp/rustypaste:0.18.2` (Docker Hub), index `sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0`, résolue le 9 décembre 2026. Chaque paquet épingle le manifeste de son architecture (tableau ci-dessus), pas l'index. L'étiquette `latest` n'est pas utilisée. La configuration de l'image fixe déjà `User 1000:1000` ; le Compose le répète. Rustypaste quitte immédiatement si son fichier de configuration manque, d'où le répertoire `./config` monté et la variable `CONFIG=/app/config/config.toml`.
-
-## Construire
+## Build
 
 ```bash
 make
 ```
 
-Le script télécharge `TOSAppSelfTestingTool_amd64` v1.0.3-beta (SHA-256 vérifié), régénère les arbres, produit des archives reproductibles et relance l'outil officiel.
+`scripts/build.sh` renders `package/x86_64` and `package/aarch64`, writes `dist/rustypaste_<arch>.tar.gz`, `SHA256SUMS`, and runs `TOSAppSelfTestingTool` v1.0.3. Each archive contains only `config.ini`, `rustypaste.lang`, `rustypaste.svg`, and `docker-compose.yml`.
 
-## Installation et utilisation
+`scripts/test-runtime.sh x86_64` and `scripts/test-runtime.sh aarch64` start the rendered Compose file from an empty data directory. aarch64 on an x86_64 host needs QEMU user emulation.
 
-1. Installer et activer **DockerEngine**, puis installer l'archive qui correspond au processeur (`uname -m` : `x86_64` ou `aarch64`).
-2. **Avant le premier démarrage**, créer `config/config.toml` dans le dossier de données de l'application (`/Volume<N>/DockerAppData/rustypaste/config/config.toml`). Le plus simple : `sudo sh scripts/prepare-config.sh /Volume1`, qui l'écrit à partir de `examples/config.toml` avec un jeton aléatoire de 40 caractères (mode 600, propriétaire 1000:1000). Le jeton n'est pas affiché : il est dans `auth_tokens`. Le script ne remplace jamais un fichier existant.
-3. Démarrer l'application depuis le centre d'applications, puis ouvrir `http://<ip-du-nas>:18000`.
-4. Envoyer un fichier : `curl -H 'Authorization: <jeton>' -F 'file=@exemple.txt' http://<ip-du-nas>:18000`. La réponse est le lien du fichier. Le téléchargement ne demande pas de jeton ; `expose_list` est désactivé, donc la liste des fichiers n'est pas publique.
+## Repository layout
 
-Une application Docker n'est pas mise à jour par la plateforme (chapitre 9.6.2) : nouvelle version = désinstallation puis réinstallation. Les données sont conservées sauf si l'utilisateur coche la suppression.
+```
+README.md                 this file
+PRIVACY.md                privacy statement linked from config.ini help
+LICENSE                   MIT, packaging copyright Venel
+NOTICE                    upstream copyright
+image-lock.json           image tags and per-arch digests
+examples/config.toml      the config the setup service writes
+package/templates/        config.ini and Compose templates
+package/common/           language file (26 languages) and icon
+package/x86_64/           rendered x86_64 package
+package/aarch64/          rendered aarch64 package
+scripts/build.sh          render, pack, self-test
+scripts/prepare-config.sh print the token path
+scripts/test-runtime.sh   bring-up test
+dist/                     archives, checksums, self-test reports
+```
 
-## Données et droits
+The submitted archive itself is only the four files in chapter 9.2. `config.ini` `icon` is `/images/icons/rustypaste.svg`; the platform maps that to the SVG at the archive root.
 
-| Élément | Valeur |
-|---|---|
-| Utilisateur du conteneur | `1000:1000` |
-| Capacités | `cap_drop: ALL`, `no-new-privileges` |
-| Données | `./config` vers `/app/config` (`config.toml`, à créer) ; `./upload` vers `/app/upload` (fichiers déposés) |
-| Réseau | port hôte `18000` vers le port conteneur `8000`, HTTP |
-| Limites | 1 CPU, 256 Mo ; taille maximale d'un envoi : 100 Mo (réglable dans `config.toml`) |
-| Contrôle de santé | aucun (image `scratch`) |
-| Absents | `privileged`, `network_mode: host`, `docker.sock`, `cap_add`, fuseau `TZ` |
+## Images
 
-Un service de partage de fichiers peut être détourné. Les garde-fous retenus : jeton d'envoi obligatoire, liste des fichiers désactivée, types exécutables Windows et Java refusés (`mime_blacklist`), taille limitée. Ne pas exposer le port sur Internet sans reverse proxy HTTPS : le jeton circule en clair en HTTP. La revue TerraMaster pourrait aussi s'en méfier.
+| Service | Image | Digest |
+|---|---|---|
+| `rustypaste` on x86_64 | `orhunp/rustypaste:0.18.2` | `sha256:695cd683d089268ba275a94df7297b0eb38d1cda2b012651308f863cb6639597` |
+| `rustypaste` on aarch64 | `orhunp/rustypaste:0.18.2` | `sha256:26fd87f7b1531ee8f61940c41b3f05db500cf25f414d750e5ed310ad47bb04c2` |
+| `rustypaste-setup` on x86_64 | `busybox:1.37.0` | `sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4` |
+| `rustypaste-setup` on aarch64 | `busybox:1.37.0` | `sha256:d82c2ab94640ded77cf76514ce6a84870761105058a4a9e51b05a8a79be97a6c` |
 
-## Ce qui a été testé
+Docker Hub only. No `latest`. The setup image is a Docker Official Image, used because the Rustypaste image has no shell with which to write a file. `rustypaste` waits until `rustypaste-setup` is healthy.
 
-| Test | Résultat |
-|---|---|
-| `TOSAppSelfTestingTool -c` sur les deux archives et les deux dossiers | **check passed**, 1 avertissement (`D16`, montages `./`) |
-| `docker compose config` sur le Compose rendu | Valide (Compose v5.7.1 ; clé `version` signalée obsolète, conservée car le chapitre 9 exige un Compose 3.8) |
-| `x86_64`, **sans** `config.toml` | Le conteneur redémarre en boucle, avec l'erreur `/app/config/config.toml is not found` dans les journaux |
-| `x86_64`, avec le `config.toml` écrit par `prepare-config.sh` | Conteneur `running`, UID 1000, envoi sans jeton refusé (401), envoi avec jeton accepté, téléchargement identique, fichier créé en 1000:1000, page d'accueil 200 |
-| `aarch64` (**émulation QEMU**), mêmes scénarios | Mêmes résultats |
-| Installation réelle sur un NAS TOS 7 | **Non faite** : aucun NAS ni VM TOS disponible |
+`rustypaste` has no healthcheck: the image is `scratch` and has no shell or HTTP client, and running the binary again would start a second server. `rustypaste-setup` is the healthchecked service.
 
-Avertissement `D16` de l'outil officiel : montages relatifs `./config` et `./upload`, forme que le guide (chapitre 9.3) cite comme prise en charge. Le test simule le `chown` que la plateforme fait sur les dossiers montés ; le comportement réel de TOS n'a pas été vérifié.
+## Support
 
-## Liste de contrôle avant soumission (chapitre 16)
+- This package: [PRIVACY.md](https://github.com/v3nel/tos-rustypaste/blob/main/PRIVACY.md) (the `help` URL in `config.ini`)
+- Upstream issues: https://github.com/orhun/rustypaste/issues
+- Upstream project: https://github.com/orhun/rustypaste
 
-| Contrôle | État |
-|---|---|
-| `config.ini` JSON valide, champs exigés présents, `low_version` = `7.0` | Fait |
-| `open_path: true`, `path` en `http://${ip}:18000`, `x-app-meta` présent | Fait |
-| Contrôle de santé | Absent, faute de shell dans l'image (voir plus haut) |
-| `depend` contient `DockerEngine` ; `relation` contient `docker` et `DockerEngine` | Fait |
-| 26 langues, `name`/`auth`/`descript` non vides, UTF-8 sans BOM, LF | Fait |
-| Icône SVG nommée comme l'identifiant, moins de 50 balises | Fait |
-| Image Docker Hub épinglée par empreinte, pas de `latest`, pas de `ghcr.io` | Fait |
-| Pas de root, `privileged`, réseau host ni `docker.sock` ; aucun secret dans le Compose | Fait |
-| Aucun port système réservé | Fait |
-| Dépôt public avec une Release contenant les deux archives | À faire par le propriétaire |
-| Identifiant `rustypaste` libre sur le portail développeur | À vérifier par le propriétaire |
-| Essai sur un vrai TOS 7 (x86_64 et aarch64) | À faire |
+## Changelog
+
+### 0.18.3 (2026-12-14)
+
+- Setup service writes `config.toml` and a random upload token before Rustypaste starts, and stays running
+- HTML landing page at `/`
+- Absolute data paths under `/Volume1/DockerAppData/rustypaste/`
+- `help` points at `PRIVACY.md`
+
+### 0.18.2
+
+- First TOS 7 package. Held because the container exited when `config.toml` was missing.
+
+## License
+
+Packaging (Compose, language file, icon, scripts, this README): MIT, Copyright (c) 2026 Venel, file `LICENSE`.
+
+Rustypaste: MIT, Copyright (c) 2021-2024 Orhun Parmaksız. This repository does not vendor the binary. See `NOTICE`.
