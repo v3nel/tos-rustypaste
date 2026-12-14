@@ -9,7 +9,8 @@ https://github.com/orhun/rustypaste/blob/master/LICENSE
 
 This repository does not vendor the Rustypaste binary. Each TOS package pulls
 orhunp/rustypaste:0.18.2 from Docker Hub by a per-architecture SHA-256 digest
-recorded in image-lock.json.
+recorded in image-lock.json. Package version 0.18.3 also pulls
+busybox:1.37.0, pinned the same way, for the long-running setup service.
 
 The icon in package/common/rustypaste.svg is an original mark drawn for this
 TOS listing. It is not the upstream Rustypaste logo. It is covered by the MIT

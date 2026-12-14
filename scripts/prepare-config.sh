@@ -1,27 +1,25 @@
 #!/bin/sh
-# Run on the TOS NAS as root, after Rustypaste is installed, before the first
-# successful start. Writes config/config.toml (from examples/config.toml) with a
-# random upload token. Does not print the token and never overwrites an existing
-# file. Usage: sudo sh scripts/prepare-config.sh [/Volume1]
+# Show where Rustypaste keeps its upload token. The setup container creates
+# config.toml and auth_token on first start. This script does not write or
+# replace those files, and it does not print the token unless the file exists
+# and you run it as someone who can read mode 600.
+# Usage: sh scripts/prepare-config.sh [/Volume1]
 set -eu
 
 VOL="${1:-/Volume1}"
-HERE="$(cd "$(dirname "$0")" && pwd)"
 BASE="${VOL}/DockerAppData/rustypaste"
-CONF="${BASE}/config"
-UPLOAD="${BASE}/upload"
+CFG="${BASE}/config/config.toml"
+TOK="${BASE}/config/auth_token"
 
-install -d -o 1000 -g 1000 -m 750 "${CONF}"
-install -d -o 1000 -g 1000 -m 750 "${UPLOAD}"
+echo "Application data: ${BASE}"
+echo "Configuration:    ${CFG}"
+echo "Upload token:     ${TOK} (mode 600, owner 1000)"
+echo "Uploads:          ${BASE}/upload"
+echo "Web interface:    http://<NAS-IP>:18000"
 
-if [ -f "${CONF}/config.toml" ]; then
-  echo "config.toml already exists; left unchanged: ${CONF}/config.toml"
+if [ -f "${TOK}" ]; then
+  echo "Upload token value:"
+  cat "${TOK}"
 else
-  token="$(head -c 48 /dev/urandom | base64 | tr -d '/+=\n' | head -c 40)"
-  sed "s/CHANGE_ME_TOKEN/${token}/" "${HERE}/../examples/config.toml" > "${CONF}/config.toml"
-  chown 1000:1000 "${CONF}/config.toml"
-  chmod 600 "${CONF}/config.toml"
-  echo "created ${CONF}/config.toml (the upload token is in auth_tokens)"
+  echo "The token is not there yet. Start Rustypaste from the App Center, then read ${TOK}."
 fi
-
-echo "Next: start Rustypaste from the App Center, then open http://<NAS-IP>:18000."

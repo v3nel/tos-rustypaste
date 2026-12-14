@@ -1,34 +1,66 @@
-# Rustypaste configuration for the TOS 7 package.
-# Copy this file to /Volume<N>/DockerAppData/rustypaste/config/config.toml,
-# replace CHANGE_ME_TOKEN with a long random secret, and make the file
-# readable by UID 1000. Full reference: https://github.com/orhun/rustypaste
+# Generated for TerraMaster TOS from the Rustypaste v0.18.2 default config
+# (https://github.com/orhun/rustypaste/blob/v0.18.2/config.toml).
+# Inactive upstream options are omitted. Upload authentication is not stored
+# here: the setup service writes a random token to auth_token beside this
+# file, and the server reads it from AUTH_TOKENS_FILE. This file is written
+# once and is not replaced on later starts.
 [config]
 refresh_rate = "1s"
 
 [server]
 address = "0.0.0.0:8000"
-max_content_length = "100MB"
-upload_path = "./upload"
+max_content_length = "10MB"
+upload_path = "/app/upload"
 timeout = "30s"
 expose_version = false
 expose_list = false
-auth_tokens = ["CHANGE_ME_TOKEN"]
 handle_spaces = "replace"
 
 [landing_page]
 text = """
-Rustypaste. Submit files with:
-    curl -H 'Authorization: <token>' -F 'file=@example.txt' <server>
-This returns the URL of the uploaded file.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rustypaste</title>
+</head>
+<body>
+<h1>Rustypaste</h1>
+<p>This page is the local landing page for the paste service on this NAS.</p>
+<p>Upload a file with curl. Replace the token and the address.</p>
+<pre>curl -H "Authorization: TOKEN" -F "file=@example.txt" "http://NAS:18000"</pre>
+<p>The reply is the link of the uploaded file. Opening that link does not require the token. The file list is not public.</p>
+<p>The upload token is created on first start and stored in the application data folder as config/auth_token (mode 600, owner 1000). It is not printed in the container log.</p>
+<p>Files stay on this NAS until you delete them. Set paste.default_expiry in config.toml if they should expire.</p>
+<p>Upstream project: https://github.com/orhun/rustypaste</p>
+</body>
+</html>
 """
-content_type = "text/plain; charset=utf-8"
+content_type = "text/html; charset=utf-8"
 
 [paste]
 random_url = { type = "petname", words = 2, separator = "-" }
 default_extension = "txt"
 duplicate_files = true
+mime_override = [
+  { mime = "image/jpeg", regex = "^.*\\.jpg$" },
+  { mime = "image/png", regex = "^.*\\.png$" },
+  { mime = "image/svg+xml", regex = "^.*\\.svg$" },
+  { mime = "video/webm", regex = "^.*\\.webm$" },
+  { mime = "video/x-matroska", regex = "^.*\\.mkv$" },
+  { mime = "application/octet-stream", regex = "^.*\\.bin$" },
+  { mime = "text/plain", regex = "^.*\\.(log|txt|diff|sh|rs|toml)$" },
+]
 mime_blacklist = [
   "application/x-dosexec",
   "application/java-archive",
   "application/java-vm",
+  "audio/",
 ]
+text_mime_overrides = [
+  "application/toml",
+  "application/yaml",
+  "application/x-yaml",
+]
+delete_expired_files = { enabled = true, interval = "1h" }
