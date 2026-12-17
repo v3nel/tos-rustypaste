@@ -2,8 +2,9 @@
 # (https://github.com/orhun/rustypaste/blob/v0.18.2/config.toml).
 # Inactive upstream options are omitted. Upload authentication is not stored
 # here: the setup service writes a random token to auth_token beside this
-# file, and the server reads it from AUTH_TOKENS_FILE. This file is written
-# once and is not replaced on later starts.
+# file, and the server reads it from AUTH_TOKENS_FILE and
+# DELETE_TOKENS_FILE. This file is written once and is not replaced on
+# later starts.
 [config]
 refresh_rate = "1s"
 
@@ -33,6 +34,7 @@ text = """
 <p>The reply is the link of the uploaded file. Opening that link does not require the token. The file list is not public.</p>
 <p>The upload token is created on first start and stored in the application data folder as config/auth_token (mode 600, owner 1000). It is not printed in the container log.</p>
 <p>Files stay on this NAS until you delete them. Set paste.default_expiry in config.toml if they should expire.</p>
+<p>Delete a paste with curl -H "Authorization: TOKEN" -X DELETE "http://NAS:18000/name.txt", or remove the file from the upload folder.</p>
 <p>Upstream project: https://github.com/orhun/rustypaste</p>
 </body>
 </html>

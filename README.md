@@ -1,6 +1,6 @@
 # Rustypaste
 
-Minimal file and text paste service for TerraMaster TOS 7 App Center. A plain HTTP POST, for example with curl, returns a short link. The application is [Rustypaste](https://github.com/orhun/rustypaste) 0.18.2 by Orhun Parmaksız. This repository is the TOS package, version **0.18.3**, publisher **Venel**.
+Minimal file and text paste service for TerraMaster TOS 7 App Center. A plain HTTP POST, for example with curl, returns a short link. The application is [Rustypaste](https://github.com/orhun/rustypaste) 0.18.2 by Orhun Parmaksız. This repository is the TOS package, version **0.18.4**, publisher **Venel**.
 
 One app id, `rustypaste`, and two archives: `x86_64` and `aarch64`.
 
@@ -10,7 +10,7 @@ One app id, `rustypaste`, and two archives: `x86_64` and `aarch64`.
 - Uploads require a random token created on the NAS at first start
 - Downloads of a known link do not require the token
 - The file list is not public
-- Data stays on the NAS. See [PRIVACY.md](PRIVACY.md)
+- Data stays on the NAS. See [PRIVACY.md](PRIVACY.md) and the public help page [https://v3nel.github.io/tos-rustypaste/](https://v3nel.github.io/tos-rustypaste/)
 
 ## Installation
 
@@ -31,6 +31,12 @@ curl -H "Authorization: <token>" -F "file=@example.txt" "http://<NAS-IP>:18000"
 
 The reply is the file URL. `curl` that URL to download it. A request without the token is rejected (HTTP 401).
 
+Delete that paste with the same token, or remove the file under `upload/`:
+
+```bash
+curl -H "Authorization: <token>" -X DELETE "http://<NAS-IP>:18000/<file-name>"
+```
+
 ## Configuration
 
 On first start, `rustypaste-setup` writes two files and then keeps running (it is not a one-shot init container):
@@ -38,9 +44,9 @@ On first start, `rustypaste-setup` writes two files and then keeps running (it i
 | File | Role |
 |---|---|
 | `config/config.toml` | Server settings, from the Rustypaste v0.18.2 default, with the listen address `0.0.0.0:8000`, the upload directory `/app/upload`, and an HTML landing page. Mode 644. Not replaced if it already exists. |
-| `config/auth_token` | One random token, 40 hex characters, mode 600. Not replaced if it already exists. Not printed in the container log. |
+| `config/auth_token` | One random token, 40 hex characters, mode 600. Used for upload and delete. Not replaced if it already exists. Not printed in the container log. |
 
-`HOME` is `/app/upload` for both containers, and Rustypaste is pointed at the config with `CONFIG=/app/config/config.toml` and `AUTH_TOKENS_FILE=/app/config/auth_token`.
+`HOME` is `/app/upload` for both containers. Rustypaste is pointed at the config with `CONFIG=/app/config/config.toml`, `AUTH_TOKENS_FILE=/app/config/auth_token`, and `DELETE_TOKENS_FILE=/app/config/auth_token`. The same local file authorizes upload and delete.
 
 The same text as the generated `config.toml` is in `examples/config.toml`. After the first start, edit the copy under the application data root. Restart the app to pick up changes. To issue a new token, stop the app, delete `config/auth_token`, and start again. Deleting `config.toml` regenerates the default file and drops your edits.
 
@@ -100,7 +106,7 @@ Paths are under the application data root `/Volume<N>/DockerAppData/rustypaste/`
 
 Docker apps are not upgraded in place (guide 9.6.2). A newer package means uninstall, then install.
 
-Uninstall with the default "keep data" leaves `/Volume<N>/DockerAppData/rustypaste/`, including the token and the uploads. Choose delete-data on uninstall to remove that directory. `docker compose down` does not delete it.
+Uninstall with the default "keep data" (`clean=false`) leaves `/Volume<N>/DockerAppData/rustypaste/`, including the token and the uploads. That retention is standard TOS 7 behavior for Docker application data (guide 9.6.4): `compose down` does not delete bind mounts. Choose delete-data on uninstall (`clean=true`) to remove that directory. The package writes only those bind mounts. It does not add a named volume, an anonymous volume, or files outside `/Volume<N>/DockerAppData/rustypaste/`. The platform's cleanup matches paths under `/Volume*/DockerAppData/<app id>/`.
 
 ## Build
 
@@ -116,7 +122,8 @@ make
 
 ```
 README.md                 this file
-PRIVACY.md                privacy statement linked from config.ini help
+PRIVACY.md                privacy policy (same text as the help page)
+docs/index.html           public help and privacy page for GitHub Pages (`/docs`)
 LICENSE                   MIT, packaging copyright Venel
 NOTICE                    upstream copyright
 image-lock.json           image tags and per-arch digests
@@ -142,17 +149,24 @@ The submitted archive itself is only the four files in chapter 9.2. `config.ini`
 | `rustypaste-setup` on x86_64 | `busybox:1.37.0` | `sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4` |
 | `rustypaste-setup` on aarch64 | `busybox:1.37.0` | `sha256:d82c2ab94640ded77cf76514ce6a84870761105058a4a9e51b05a8a79be97a6c` |
 
-Docker Hub only. No `latest`. The setup image is a Docker Official Image, used because the Rustypaste image has no shell with which to write a file. `rustypaste` waits until `rustypaste-setup` is healthy.
+Docker Hub only. No `latest`. Each digest above is that architecture's image manifest from the multi-arch index, so the x86_64 package pulls `linux/amd64` and the aarch64 package pulls `linux/arm64`. The Rustypaste index is `sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0`. The setup image is a Docker Official Image, used because the Rustypaste image has no shell with which to write a file. `rustypaste` waits until `rustypaste-setup` is healthy.
 
 `rustypaste` has no healthcheck: the image is `scratch` and has no shell or HTTP client, and running the binary again would start a second server. `rustypaste-setup` is the healthchecked service.
 
 ## Support
 
-- This package: [PRIVACY.md](https://github.com/v3nel/tos-rustypaste/blob/main/PRIVACY.md) (the `help` URL in `config.ini`)
+- This package: [https://v3nel.github.io/tos-rustypaste/](https://v3nel.github.io/tos-rustypaste/) (the `help` URL in `config.ini`; source in [PRIVACY.md](PRIVACY.md) and `docs/index.html`)
 - Upstream issues: https://github.com/orhun/rustypaste/issues
 - Upstream project: https://github.com/orhun/rustypaste
 
 ## Changelog
+
+### 0.18.4 (2026-12-17)
+
+- `help` is `https://v3nel.github.io/tos-rustypaste/` (a rendered help and privacy page, `docs/index.html`)
+- Privacy policy states retention, user rights, security measures, third-party sharing, and the deletion channel
+- The same `config/auth_token` file authorizes HTTP DELETE
+- Application images are unchanged: `orhunp/rustypaste:0.18.2` and `busybox:1.37.0`, still pinned per architecture
 
 ### 0.18.3 (2026-12-14)
 

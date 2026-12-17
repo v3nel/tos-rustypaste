@@ -2,7 +2,7 @@
   "app_id": "rustypaste",
   "repository": "orhunp/rustypaste",
   "tag": "0.18.2",
-  "version": "0.18.3",
+  "version": "0.18.4",
   "revision": "",
   "license": "MIT",
   "copyright": "Copyright (c) 2021-2024 Orhun Parmaksız",
@@ -15,7 +15,7 @@
   "index_digest": "sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0",
   "resolved_on": "2026-12-14",
   "registry": "https://registry-1.docker.io/v2/orhunp/rustypaste/manifests/0.18.2",
-  "notes": "Package version 0.18.3 ships the same orhunp/rustypaste:0.18.2 image, pinned per architecture by manifest digest, not by the multi-arch index. The image is scratch: one static binary, user 1000:1000, no shell, so it has no healthcheck of its own. rustypaste-setup uses the Docker Official Image busybox:1.37.0, also pinned per architecture. It stays running, writes config.toml and a random upload token on first start, and is the service whose healthcheck gates rustypaste. HOME is /app/upload. No TZ is set.",
+  "notes": "Package version 0.18.4 ships the same orhunp/rustypaste:0.18.2 image. Each architecture package pins that platform's image manifest from the multi-arch index (index digest sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0, an OCI index with linux/amd64 and linux/arm64). Re-checked on 2026-12-17: the aarch64 pin is an OCI image manifest whose config is linux/arm64, user 1000:1000, command ./rustypaste, no volumes, port 8000/tcp. The image is scratch: one static binary and no shell, so rustypaste has no healthcheck of its own. rustypaste-setup uses busybox:1.37.0 pinned per architecture. Re-checked on 2026-12-17: the aarch64 pin still resolves and its config is linux/arm64/v8 with no volumes. The setup index_digest recorded on 2026-12-14 is 56 hex characters, which is not a valid sha256, and it is not written into the package. The live busybox:1.37.0 tag on 2026-12-17 is index sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 (OCI index, linux/amd64 and linux/arm64 present) with different child digests; this package keeps the 2026-12-14 per-architecture pins. Setup stays running, writes config.toml and a random token on first start, and is the healthchecked service. HOME is /app/upload. No TZ is set.",
   "setup_image": {
     "repository": "busybox",
     "tag": "1.37.0",

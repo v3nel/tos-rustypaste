@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rustypaste for TOS 7 — Help and privacy</title>
+<meta name="description" content="How to use Rustypaste on TerraMaster TOS 7, and the privacy policy for data stored on the NAS.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f4ef;
+    --paper: #fffdf8;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --line: #e7e0d6;
+    --accent: #9a3412;
+    --accent-ink: #7c2d12;
+    --code: #f3ece3;
+    --code-ink: #292524;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917;
+      --paper: #292524;
+      --ink: #faf7f2;
+      --muted: #d6d3d1;
+      --line: #44403c;
+      --accent: #fdba74;
+      --accent-ink: #ffedd5;
+      --code: #1c1917;
+      --code-ink: #faf7f2;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  a { color: var(--accent-ink); }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  header, main, footer { width: min(44rem, calc(100% - 2rem)); margin: 0 auto; }
+  header { padding: 2.5rem 0 1rem; }
+  .kicker {
+    margin: 0 0 0.4rem;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0 0 0.6rem; font-size: 2.2rem; line-height: 1.15; }
+  h2 { margin: 2rem 0 0.6rem; font-size: 1.45rem; line-height: 1.25; }
+  h3 { margin: 1.4rem 0 0.4rem; font-size: 1.1rem; }
+  p, li { color: var(--ink); }
+  .lede { font-size: 1.12rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1rem; }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+  }
+  main {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.4rem 1.25rem 1.5rem;
+  }
+  code, pre {
+    font-family: "Cascadia Mono", "Liberation Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+    font-size: 0.92rem;
+  }
+  code { background: var(--code); color: var(--code-ink); padding: 0.1em 0.35em; border-radius: 4px; }
+  pre {
+    background: var(--code);
+    color: var(--code-ink);
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+  pre code { background: transparent; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 0.55rem 0.4rem; }
+  th { font-size: 0.82rem; letter-spacing: 0.02em; color: var(--muted); }
+  .wrap { overflow-x: auto; }
+  footer {
+    padding: 1.25rem 0 2.5rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">TerraMaster TOS 7 · package 0.18.4</p>
+  <h1>Rustypaste</h1>
+  <p class="lede">Help and privacy policy for the local paste service. No sign-in. This page does not run scripts, load fonts, or set cookies.</p>
+  <nav>
+    <a href="#use">Usage</a>
+    <a href="#token">Upload token</a>
+    <a href="#commands">Upload and delete</a>
+    <a href="#config">Configuration</a>
+    <a href="#trouble">Troubleshooting</a>
+    <a href="#privacy">Privacy policy</a>
+  </nav>
+</header>
+<main>
+  <section id="use">
+    <h2>Usage</h2>
+    <p>Rustypaste is a minimal file and text paste service. The application is Rustypaste 0.18.2. This TOS package is version 0.18.4, publisher Venel.</p>
+    <ol>
+      <li>Install the archive that matches the CPU (<code>x86_64</code> or <code>aarch64</code>) from the TOS 7 App Center. DockerEngine must be installed and enabled. TOS 7.0 or newer is required.</li>
+      <li>Start Rustypaste. The first start writes the configuration and a random token. No manual config file is required before that.</li>
+      <li>Open <code>http://&lt;NAS-IP&gt;:18000</code> in a browser. The landing page is static HTML and loads without contacting another host.</li>
+    </ol>
+    <p>Downloads of a known link do not require the token. The file list is not public. Uploads and deletes require the token.</p>
+  </section>
+
+  <section id="token">
+    <h2>Upload token</h2>
+    <p>On first start the setup service creates a 40-character token and stores it at:</p>
+    <pre><code>/Volume&lt;N&gt;/DockerAppData/rustypaste/config/auth_token</code></pre>
+    <p><code>&lt;N&gt;</code> is the volume chosen at installation. The Compose file uses the <code>/Volume1/DockerAppData/rustypaste/</code> form, which the platform maps onto that volume. The file is mode 600, owner UID 1000. The token is not printed in the container log.</p>
+    <p>Read it on the NAS:</p>
+    <pre><code>sudo cat /Volume1/DockerAppData/rustypaste/config/auth_token</code></pre>
+    <p>If the app was installed on another volume, use that volume’s <code>DockerAppData/rustypaste/config/auth_token</code>.</p>
+  </section>
+
+  <section id="commands">
+    <h2>Upload and delete</h2>
+    <p>Upload a file. Replace the token and the address. The reply is the file URL.</p>
+    <pre><code>curl -H "Authorization: &lt;token&gt;" -F "file=@example.txt" "http://&lt;NAS-IP&gt;:18000"</code></pre>
+    <p>A request without the token is rejected (HTTP 401). Opening the returned link does not require the token.</p>
+    <p>Delete that paste with the same token:</p>
+    <pre><code>curl -H "Authorization: &lt;token&gt;" -X DELETE "http://&lt;NAS-IP&gt;:18000/&lt;file-name&gt;"</code></pre>
+    <p>Or remove the file on disk, for example <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/upload/&lt;file-name&gt;</code>.</p>
+  </section>
+
+  <section id="config">
+    <h2>Configuration</h2>
+    <p>After the first start, edit the copy under the application data root:</p>
+    <pre><code>sudoedit /Volume1/DockerAppData/rustypaste/config/config.toml</code></pre>
+    <p>Restart Rustypaste in the App Center to pick up changes. The file is not replaced on later starts. Deleting <code>config.toml</code> regenerates the default file and drops your edits. Deleting <code>config/auth_token</code> and starting again issues a new token.</p>
+    <p>Pastes do not expire unless you set <code>paste.default_expiry</code> (for example <code>"7d"</code>). <code>delete_expired_files</code> is already enabled and runs every hour. The largest upload is 10 MB (<code>max_content_length</code>).</p>
+    <p>The same default text the setup service writes is in <code>examples/config.toml</code> in the package source.</p>
+  </section>
+
+  <section id="trouble">
+    <h2>Troubleshooting</h2>
+    <h3>The page does not open</h3>
+    <p>Confirm DockerEngine is running and Rustypaste is started. Open <code>http://&lt;NAS-IP&gt;:18000</code>, not port 8000. Port 8000 is inside the container; the NAS publishes 18000. The first start waits until <code>config.toml</code> and <code>auth_token</code> exist, then the paste server listens. Give that a few seconds and refresh.</p>
+    <h3>The token file is missing</h3>
+    <p>The app has not finished its first start, or the data is on another volume. Look for <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/config/auth_token</code>. The setup service creates it. It is not inside the image.</p>
+    <h3>Upload returns HTTP 401</h3>
+    <p>The <code>Authorization</code> header is missing or does not match <code>config/auth_token</code>. Read the file again. Do not add a <code>Bearer</code> prefix for ordinary upload or delete. The header value is the token itself.</p>
+    <h3>A changed config.toml had no effect</h3>
+    <p>Restart the app after editing. Rustypaste reads <code>CONFIG=/app/config/config.toml</code>. A syntax error in that file is reported in the <code>rustypaste</code> container log.</p>
+    <h3>Use from outside the LAN</h3>
+    <p>The service is plain HTTP. Put an HTTPS reverse proxy in front of port 18000 before exposing it beyond the local network. This package does not terminate TLS.</p>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy policy</h2>
+    <p>Rustypaste on TerraMaster TOS 7 stores data only on the NAS. This package does not add telemetry, an account system, or a call home to Venel, TerraMaster, Docker Hub, or the upstream project. Package version 0.18.4 ships the upstream application image Rustypaste 0.18.2.</p>
+    <p>The same text is published, with usage instructions, at https://v3nel.github.io/tos-rustypaste/</p>
+
+    <h3>What is stored</h3>
+    <p>All of it is under the application data root, <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/</code> (<code>&lt;N&gt;</code> is the volume chosen at installation). The Compose file uses the <code>/Volume1/DockerAppData/rustypaste/</code> form from the Docker template. The platform maps that form onto the volume chosen at installation.</p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr><th>Path</th><th>What it is</th><th>Who can read it</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>config/config.toml</code></td>
+            <td>Server settings, including the HTML landing page. No upload token.</td>
+            <td>Owner UID 1000, mode 644</td>
+          </tr>
+          <tr>
+            <td><code>config/auth_token</code></td>
+            <td>The random upload and delete token created on first start</td>
+            <td>Owner UID 1000, mode 600</td>
+          </tr>
+          <tr>
+            <td><code>upload/</code></td>
+            <td>Files and text visitors upload, plus the <code>oneshot</code>, <code>url</code>, <code>oneshot_url</code>, and <code>protected</code> directories the server creates</td>
+            <td>Owner UID 1000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The token is generated on the NAS from <code>/proc/sys/kernel/random/uuid</code>. It is not baked into the image or the Compose file, and the setup service does not print it.</p>
+    <p>Container logs stay with Docker (json-file driver, 10 MB per file, 3 files). They record upload requests. They do not contain the token.</p>
+
+    <h3>Retention period</h3>
+    <p>Uploads, the configuration, and the token stay on the NAS local storage until you delete them. There is no default expiry.</p>
+    <p>To expire pastes, set <code>paste.default_expiry</code> in <code>config/config.toml</code> (for example <code>"7d"</code>) and restart Rustypaste. <code>delete_expired_files</code> is enabled and runs every hour (<code>interval = "1h"</code>), so a paste older than that expiry is removed on the hourly run.</p>
+    <p>Docker log files rotate at 10 MB, with 3 files kept.</p>
+    <p>Uninstall keeps <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/</code> unless you choose to delete application data. The token and pastes also survive stop and start.</p>
+
+    <h3>User rights</h3>
+    <p>You have full local control of this data on the NAS.</p>
+    <ul>
+      <li>Access: read <code>config/config.toml</code>, <code>config/auth_token</code>, and the files under <code>upload/</code>.</li>
+      <li>Export and backup: copy <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/</code> to another disk or share.</li>
+      <li>Modification: edit <code>config.toml</code>, replace or remove uploads, and replace the token by deleting <code>config/auth_token</code> and starting the app again.</li>
+      <li>Erasure: delete individual pastes or the whole data directory at any time. See Deletion channel.</li>
+    </ul>
+    <p>No account with Venel, TerraMaster, or the upstream project is required to exercise these rights. The data is not held by those parties.</p>
+
+    <h3>Security measures</h3>
+    <ul>
+      <li>Both containers run as non-root UID/GID 1000.</li>
+      <li>Both containers set <code>cap_drop: ALL</code> and <code>no-new-privileges: true</code>.</li>
+      <li>The upload token is generated locally on the NAS: 40 characters taken from <code>/proc/sys/kernel/random/uuid</code>. It is stored mode 600 in <code>config/auth_token</code>. It is not written to the image, the Compose file, or the container log.</li>
+      <li><code>expose_list = false</code>, so the file list is not public.</li>
+      <li><code>expose_version = false</code>, so the server version is not published.</li>
+      <li>The service listens on HTTP port 18000. For use beyond the LAN, put an HTTPS reverse proxy in front of it. This package does not terminate TLS itself.</li>
+    </ul>
+
+    <h3>Third-party sharing</h3>
+    <p>There is none. The package sends zero telemetry, zero analytics, and zero data to a third party.</p>
+    <p>The containers do not phone home on start. Opening the landing page, downloading a paste, and uploading a file stay on the NAS. The landing page is static HTML with no scripts and no remote images, fonts, or requests.</p>
+    <p>The only outbound calls are ones you start yourself: a remote-file paste (<code>remote=&lt;url&gt;</code>) makes the server fetch the URL you named. This package does not issue that fetch at startup, and a normal file upload does not use it.</p>
+    <p>TOS App Center pulls <code>orhunp/rustypaste</code> and <code>busybox</code> from Docker Hub when it installs or recreates the containers. That pull is the platform fetching the images, not the running app sharing user data.</p>
+
+    <h3>Deletion channel</h3>
+    <p>Delete one paste with the token (HTTP DELETE):</p>
+    <pre><code>curl -H "Authorization: &lt;token&gt;" -X DELETE "http://&lt;NAS-IP&gt;:18000/&lt;file-name&gt;"</code></pre>
+    <p>The same file, <code>config/auth_token</code>, is the upload token and the delete token. Or remove the file on disk, for example <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/upload/&lt;file-name&gt;</code>.</p>
+    <p>Delete all Rustypaste data in either of these ways:</p>
+    <ul>
+      <li>Uninstall Rustypaste in the App Center and choose to remove application data.</li>
+      <li>Stop the app and delete <code>/Volume&lt;N&gt;/DockerAppData/rustypaste/</code>.</li>
+    </ul>
+    <p>Privacy questions and requests: <a href="https://github.com/v3nel/tos-rustypaste/issues">https://github.com/v3nel/tos-rustypaste/issues</a></p>
+
+    <h3>Upstream</h3>
+    <p>Rustypaste is MIT-licensed software by Orhun Parmaksız: <a href="https://github.com/orhun/rustypaste">https://github.com/orhun/rustypaste</a></p>
+  </section>
+</main>
+<footer>
+  <p>Publisher Venel. Packaging license MIT. Rustypaste copyright (c) 2021-2024 Orhun Parmaksız, MIT.</p>
+</footer>
+</body>
+</html>
