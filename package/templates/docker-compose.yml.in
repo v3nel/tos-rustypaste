@@ -1,7 +1,8 @@
 # Rustypaste for TOS 7. File and text sharing (pastebin).
 # rustypaste-setup stays running. On first start it writes /app/config/config.toml
-# and a random upload token at /app/config/auth_token (mode 600). It does not
-# print the token. rustypaste starts after that service is healthy.
+# and a random upload token at /app/config/auth_token (mode 600). The same file
+# is the delete token. The setup service does not print the token. rustypaste
+# starts after that service is healthy.
 # HOME is the writable upload mount. Timezone is not set: the container reads
 # the NAS host timezone (guide chapter 9, rule 7).
 # No comments inside the volumes or ports sequences (guide chapter 9, rule 3).
@@ -44,8 +45,9 @@ services:
         # (https://github.com/orhun/rustypaste/blob/v0.18.2/config.toml).
         # Inactive upstream options are omitted. Upload authentication is not stored
         # here: the setup service writes a random token to auth_token beside this
-        # file, and the server reads it from AUTH_TOKENS_FILE. This file is written
-        # once and is not replaced on later starts.
+        # file, and the server reads it from AUTH_TOKENS_FILE and
+        # DELETE_TOKENS_FILE. This file is written once and is not replaced on
+        # later starts.
         [config]
         refresh_rate = "1s"
 
@@ -75,6 +77,7 @@ services:
         <p>The reply is the link of the uploaded file. Opening that link does not require the token. The file list is not public.</p>
         <p>The upload token is created on first start and stored in the application data folder as config/auth_token (mode 600, owner 1000). It is not printed in the container log.</p>
         <p>Files stay on this NAS until you delete them. Set paste.default_expiry in config.toml if they should expire.</p>
+        <p>Delete a paste with curl -H "Authorization: TOKEN" -X DELETE "http://NAS:18000/name.txt", or remove the file from the upload folder.</p>
         <p>Upstream project: https://github.com/orhun/rustypaste</p>
         </body>
         </html>
@@ -148,6 +151,7 @@ services:
       - HOME=/app/upload
       - CONFIG=/app/config/config.toml
       - AUTH_TOKENS_FILE=/app/config/auth_token
+      - DELETE_TOKENS_FILE=/app/config/auth_token
       - SERVER__ADDRESS=0.0.0.0:8000
     volumes:
       - /Volume1/DockerAppData/rustypaste/config:/app/config

@@ -1,7 +1,7 @@
 # Package Check Report
 
-- Subject: /workspace/dist/rustypaste_x86_64.tar.gz
-- Checked at: 2026-12-14 14:28:50
+- Subject: /agent/repos/tos-rustypaste/dist/rustypaste_x86_64.tar.gz
+- Checked at: 2026-12-17 17:00:03
 - Tool version: 1.0.3
 - Package kind: docker package (with UI)
 - Verdict: **check passed**

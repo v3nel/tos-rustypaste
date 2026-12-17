@@ -76,8 +76,20 @@ for tag, body in fields.items():
         raise SystemExit(f"{tag} descript has no support link")
     if body["auth"] != publisher:
         raise SystemExit(f"{tag} auth must be {publisher}")
-    if "PRIVACY.md" not in body.get("release_note", ""):
-        raise SystemExit(f"{tag} release_note must mention PRIVACY.md")
+    help_url = "https://v3nel.github.io/tos-rustypaste/"
+    if help_url not in body.get("release_note", ""):
+        raise SystemExit(f"{tag} release_note must link to {help_url}")
+
+page = (root / "docs/index.html").read_text(encoding="utf-8")
+privacy_doc = (root / "PRIVACY.md").read_text(encoding="utf-8")
+for heading in ("Retention period", "User rights", "Security measures", "Third-party sharing", "Deletion channel"):
+    if heading not in privacy_doc or heading not in page:
+        raise SystemExit(f"privacy text missing heading: {heading}")
+lower_page = page.lower()
+if "<script" in lower_page or "fonts.googleapis" in lower_page or "googletagmanager" in lower_page:
+    raise SystemExit("help page must not load scripts, web fonts, or trackers")
+if help_url not in page:
+    raise SystemExit("help page must name its public URL")
 
 if svg.startswith(b"\xef\xbb\xbf"):
     raise SystemExit("svg has a BOM")
@@ -166,9 +178,9 @@ for platform, info in lock["platforms"].items():
         raise SystemExit("version must not contain alpha, beta, or rc")
     if parsed.get("beta") is not False:
         raise SystemExit("beta must be false")
-    privacy = "https://github.com/v3nel/tos-rustypaste/blob/main/PRIVACY.md"
-    if parsed["help"] != privacy:
-        raise SystemExit("help must point at PRIVACY.md")
+    help_url = "https://v3nel.github.io/tos-rustypaste/"
+    if parsed["help"] != help_url:
+        raise SystemExit("help must point at the public help and privacy page")
     for reserved in ("host_network", "container_runtime", "sandbox", "auto_update",
                      "upstream_url", "license", "min_memory", "min_cpu", "min_disk"):
         if reserved in parsed:
