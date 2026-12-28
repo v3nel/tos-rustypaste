@@ -5,12 +5,14 @@
   "version": "0.18.4",
   "revision": "",
   "license": "MIT",
-  "copyright": "Copyright (c) 2021-2024 Orhun Parmaksız",
+  "copyright": "Copyright (c) 2021-2024 Orhun Parmaks\u0131z",
   "support_url": "https://github.com/orhun/rustypaste/issues",
   "user": "1000:1000",
   "ui": true,
   "healthcheck": true,
-  "host_ports": [18000],
+  "host_ports": [
+    18000
+  ],
   "container_port": 8000,
   "index_digest": "sha256:764dc3ffdb5ead914400e02e4740be754951a9cf484a743ad6f32567e0f427f0",
   "resolved_on": "2026-12-14",
