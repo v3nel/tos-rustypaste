@@ -14,6 +14,8 @@ services:
     image: @SETUP_IMAGE_REF@
     container_name: rustypaste-setup
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
     user: "1000:1000"
     environment:
       - HOME=/app/upload
@@ -141,6 +143,8 @@ services:
     image: @IMAGE_REF@
     container_name: rustypaste
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
     user: "1000:1000"
     depends_on:
       rustypaste-setup:

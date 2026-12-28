@@ -1,80 +1,45 @@
-# Privacy Policy
+# Privacy policy — Rustypaste for TerraMaster TOS 7
 
-Rustypaste on TerraMaster TOS 7 stores data only on the NAS. This package does not add telemetry, an account system, or a call home to Venel, TerraMaster, Docker Hub, or the upstream project. Package version 0.18.4 ships the upstream application image Rustypaste 0.18.2.
+Last updated: 2026-12-28. This policy covers the TOS 7 package of Rustypaste published by Venel (https://github.com/v3nel/tos-rustypaste). The package runs the upstream application (https://github.com/orhun/rustypaste) on your own NAS.
 
-The same text is published, with usage instructions, at https://v3nel.github.io/tos-rustypaste/
+## 1. Who is responsible (Data Controller)
 
-## What is stored
+The package is self-hosted. You, the owner of the NAS, are the only controller of the data the application stores. The package author (Venel) does not run any server for this app and receives no data from your installation: no telemetry, no analytics, and no crash reports are added by the package.
 
-All of it is under the application data root, `/Volume<N>/DockerAppData/rustypaste/` (`<N>` is the volume chosen at installation). The Compose file uses the `/Volume1/DockerAppData/rustypaste/` form from the Docker template. The platform maps that form onto the volume chosen at installation.
+## 2. What is stored, and where (Data Flow)
 
-| Path | What it is | Who can read it |
-|---|---|---|
-| `config/config.toml` | Server settings, including the HTML landing page. No upload token. | Owner UID 1000, mode 644 |
-| `config/auth_token` | The random upload and delete token created on first start | Owner UID 1000, mode 600 |
-| `upload/` | Files and text visitors upload, plus the `oneshot`, `url`, `oneshot_url`, and `protected` directories the server creates | Owner UID 1000 |
+- Configuration (config.toml) and locally generated auth token (auth_token, 0600) under /Volume1/DockerAppData/rustypaste/config.
+- Uploaded pastes and files under /Volume1/DockerAppData/rustypaste/upload.
 
-The token is generated on the NAS from `/proc/sys/kernel/random/uuid`. It is not baked into the image or the Compose file, and the setup service does not print it.
+## 3. Retention period
 
-Container logs stay with Docker (json-file driver, 10 MB per file, 3 files). They record upload requests. They do not contain the token.
+Uploaded files remain until their configured expiration or until deleted via HTTP DELETE or the TOS File Manager. Uninstalling the app keeps the application data folder unless you choose "Delete application data" in the App Center; when you do, it is permanently removed.
 
-## Retention period
+## 4. User rights & self-service procedure (Access, Rectification, Export, Deletion)
 
-Uploads, the configuration, and the token stay on the NAS local storage until you delete them. There is no default expiry.
+Because all data stays on your own NAS (or browser for client-side apps), you can exercise every data subject right directly without contacting a third party (GDPR Articles 15–21 where applicable):
 
-To expire pastes, set `paste.default_expiry` in `config/config.toml` (for example `"7d"`) and restart Rustypaste. `delete_expired_files` is enabled and runs every hour (`interval = "1h"`), so a paste older than that expiry is removed on the hourly run.
+- **Access**: Open the application web UI or browse `/Volume1/DockerAppData/rustypaste` via the TOS File Manager to inspect all stored files and records.
+- **Rectification (Correction)**: Edit or update records directly inside the application UI, or edit configuration files under `/Volume1/DockerAppData/rustypaste`.
+- **Portability (Export)**: Export data from the application UI (where supported) or copy `/Volume1/DockerAppData/rustypaste` via the TOS File Manager or NAS backup tools.
+- **Erasure (Deletion)**: Delete individual items inside the application UI, or erase all application data via App Center → Rustypaste → Uninstall → "Delete application data" (or delete `/Volume1/DockerAppData/rustypaste` in File Manager).
 
-Docker log files rotate at 10 MB, with 3 files kept.
+If other users access your NAS instance, you (the NAS administrator) are responsible for responding to their rights requests.
 
-Uninstall keeps `/Volume<N>/DockerAppData/rustypaste/` unless you choose to delete application data. The token and pastes also survive stop and start.
+## 5. Security measures
 
-## User rights
+- Container hardening: runs as non-root UID:GID `1000:1000`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `init: true`, `stop_grace_period: 30s`, no `--privileged`, no `network_mode: host`, and Docker Hub image pinned by SHA-256 digest.
+- No hardcoded credentials in `docker-compose.yml`.
+- Keep the NAS and this app updated, use strong passwords, and do not expose the port to the Internet without a reverse proxy with HTTPS.
 
-You have full local control of this data on the NAS.
+## 6. Third-party sharing & APIs
 
-- Access: read `config/config.toml`, `config/auth_token`, and the files under `upload/`.
-- Export and backup: copy `/Volume<N>/DockerAppData/rustypaste/` to another disk or share.
-- Modification: edit `config.toml`, replace or remove uploads, and replace the token by deleting `config/auth_token` and starting the app again.
-- Erasure: delete individual pastes or the whole data directory at any time. See Deletion channel.
+The TOS 7 package itself shares no data with any third party. Outbound network connections and third-party APIs used by the application:
 
-No account with Venel, TerraMaster, or the upstream project is required to exercise these rights. The data is not held by those parties.
+- None — 100% local. Rustypaste does not contact any third-party API or external server.
 
-## Security measures
+## 7. Deletion channel and contact
 
-- Both containers run as non-root UID/GID 1000.
-- Both containers set `cap_drop: ALL` and `no-new-privileges: true`.
-- The upload token is generated locally on the NAS: 40 characters taken from `/proc/sys/kernel/random/uuid`. It is stored mode 600 in `config/auth_token`. It is not written to the image, the Compose file, or the container log.
-- `expose_list = false`, so the file list is not public.
-- `expose_version = false`, so the server version is not published.
-- The service listens on HTTP port 18000. For use beyond the LAN, put an HTTPS reverse proxy in front of it. This package does not terminate TLS itself.
-
-## Third-party sharing
-
-There is none. The package sends zero telemetry, zero analytics, and zero data to a third party.
-
-The containers do not phone home on start. Opening the landing page, downloading a paste, and uploading a file stay on the NAS. The landing page is static HTML with no scripts and no remote images, fonts, or requests.
-
-The only outbound calls are ones you start yourself: a remote-file paste (`remote=<url>`) makes the server fetch the URL you named. This package does not issue that fetch at startup, and a normal file upload does not use it.
-
-TOS App Center pulls `orhunp/rustypaste` and `busybox` from Docker Hub when it installs or recreates the containers. That pull is the platform fetching the images, not the running app sharing user data.
-
-## Deletion channel
-
-Delete one paste with the token (HTTP DELETE):
-
-```bash
-curl -H "Authorization: <token>" -X DELETE "http://<NAS-IP>:18000/<file-name>"
-```
-
-The same file, `config/auth_token`, is the upload token and the delete token. Or remove the file on disk, for example `/Volume<N>/DockerAppData/rustypaste/upload/<file-name>`.
-
-Delete all Rustypaste data in either of these ways:
-
-- Uninstall Rustypaste in the App Center and choose to remove application data.
-- Stop the app and delete `/Volume<N>/DockerAppData/rustypaste/`.
-
-Privacy questions and requests: https://github.com/v3nel/tos-rustypaste/issues
-
-## Upstream
-
-Rustypaste is MIT-licensed software by Orhun Parmaksız: https://github.com/orhun/rustypaste
+- **Deletion channel**: App Center → Rustypaste → Uninstall → choose to delete the application data, or delete `/Volume1/DockerAppData/rustypaste` in the TOS File Manager.
+- **Package or policy questions**: Open an issue at https://github.com/v3nel/tos-rustypaste/issues (do not post personal data).
+- **Upstream application support**: https://github.com/orhun/rustypaste/issues
