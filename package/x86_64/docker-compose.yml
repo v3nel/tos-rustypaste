@@ -14,6 +14,8 @@ services:
     image: busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
     container_name: rustypaste-setup
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
     user: "1000:1000"
     environment:
       - HOME=/app/upload
@@ -141,6 +143,8 @@ services:
     image: orhunp/rustypaste:0.18.2@sha256:695cd683d089268ba275a94df7297b0eb38d1cda2b012651308f863cb6639597
     container_name: rustypaste
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
     user: "1000:1000"
     depends_on:
       rustypaste-setup:

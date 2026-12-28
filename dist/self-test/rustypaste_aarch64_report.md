@@ -1,7 +1,7 @@
 # Package Check Report
 
-- Subject: /agent/repos/tos-rustypaste/dist/rustypaste_aarch64.tar.gz
-- Checked at: 2026-12-17 17:00:03
+- Subject: /workspace/tos-remediate/tos-rustypaste/dist/rustypaste_aarch64.tar.gz
+- Checked at: 2026-12-28 14:03:29
 - Tool version: 1.0.3
 - Package kind: docker package (with UI)
 - Verdict: **check passed**
